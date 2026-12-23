@@ -10,6 +10,7 @@
 #include "../helpers.hpp"
 #include "switchbe/fake_backend.hpp"
 #include "switchbe/swss_backend.hpp"
+#include "switchcore/json.hpp"
 #include "switchcore/planner.hpp"
 #include "switchcore/reconcile.hpp"
 #include "switchcore/registry.hpp"
@@ -77,7 +78,9 @@ class Conformance : public ::testing::TestWithParam<BackendCase>
         auto obs = be->observedConfig();
         ASSERT_TRUE(obs) << obs.error().message;
         auto residual = makePlan(*obs, to, platform);
-        ASSERT_TRUE(residual.empty()) << describe(residual.front());
+        ASSERT_TRUE(residual.empty())
+            << describe(residual.front()) << "\nobserved: " << serialize(*obs)
+            << "\nwanted:   " << serialize(to);
     }
 
     bool has(std::string_view f) const

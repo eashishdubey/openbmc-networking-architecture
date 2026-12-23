@@ -340,7 +340,15 @@ Status SwitchdevBackend::applyLag(const std::string& name, const LagConfig& cfg)
         {
             return s;
         }
-        (void)nl::setLinkUp(*sock, *idx, true);
+        // Enslaving opens the port; restore its configured admin state. A
+        // member that is admin down stays in the bond but carries nothing,
+        // as on a hardware switch.
+        if (auto s = nl::setLinkUp(*sock, *idx,
+                                   shadow.port(m).admin == AdminState::Up);
+            !s)
+        {
+            return s;
+        }
     }
     if (auto s = nl::setMaster(*sock, *bond, *br); !s)
     {
