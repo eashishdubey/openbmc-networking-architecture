@@ -67,7 +67,7 @@ Toolchain floor: GCC 13 (OpenBMC scarthgap), so no `<print>`.
 |---|---|
 | libswitchcore, fake backend, libtransceiver | Built with `-Werror`; 130 gtest cases pass (9 switchdev cases skip without netdevsim), also under ASan and UBSan |
 | SWSS backend | Built; CONFIG_DB projection and diff tested against an in-memory Redis. **Not run against a real SONiC.** |
-| switchdev backend | Built. **Not run on a kernel**: conformance needs netdevsim (`ci/netdevsim.sh`, root); GitHub hosted kernels lack it and CI says so in a warning |
+| switchdev backend | All 9 conformance cases pass in CI on a real kernel (netdevsim ports, kernel bridge and bond). That run found and fixed 3 bugs. **Not run on a switchdev ASIC driver**: netdevsim exercises the netlink programming, not hardware offload |
 | phosphor-switchd | Compiles against sdbusplus, phosphor-logging and phosphor-dbus-interfaces built from source; `test/integration/dbus_smoke.py` drives the running daemon on a private bus (21 checks: writes, validation errors as D-Bus error names, confirm and auto-rollback, restart persistence) |
 | phosphor-transceiverd | Compiles and links. **Not run**: needs real I2C and a presence CPLD |
 | D-Bus YAML | sdbus++ generates every file; `dbus_smoke.py` checks the live daemon's introspection against it (names, signatures, writability, enum values) |
