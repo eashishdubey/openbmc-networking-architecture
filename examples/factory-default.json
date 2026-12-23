@@ -1,0 +1,26 @@
+{
+  "$schema": "../schemas/switch-config.schema.json",
+  "schemaVersion": 1,
+  "generation": 0,
+  "vlans": {
+    "4000": {
+      "name": "bmc-mgmt",
+      "learning": true
+    }
+  },
+  "ports": {
+    "cage33/1": {
+      "admin": "Up",
+      "mtu": 1500,
+      "description": "BMC management uplink (protected)",
+      "l2": {
+        "mode": "Access",
+        "accessVlan": 4000
+      }
+    }
+  },
+  "stp": {
+    "protocol": "RSTP",
+    "bridgePriority": 32768
+  }
+}

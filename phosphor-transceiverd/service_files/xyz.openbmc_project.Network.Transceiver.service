@@ -1,0 +1,25 @@
+[Unit]
+Description=Pluggable optics manager (phosphor-transceiverd)
+# Separate process from phosphor-switchd on purpose: a hung I2C bus must not
+# stall configuration commits (ADR-0008).
+After=xyz.openbmc_project.ObjectMapper.service
+Before=switch-ready.target
+
+[Service]
+Type=dbus
+BusName=xyz.openbmc_project.Network.Transceiver
+ExecStart=/usr/libexec/phosphor-transceiverd/phosphor-transceiverd
+Restart=always
+RestartSec=2
+MemoryMax=32M
+CPUQuota=15%
+Nice=10
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+DeviceAllow=char-i2c rw
+RestrictAddressFamilies=AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

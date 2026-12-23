@@ -1,0 +1,170 @@
+{
+  "@Redfish.Copyright": "SPDX-License-Identifier: Apache-2.0",
+  "@odata.type": "#MessageRegistry.v1_6_0.MessageRegistry",
+  "Id": "SwitchEvents.1.0.0",
+  "Name": "Switch events",
+  "Language": "en",
+  "Description": "Switch events for a BMC-managed top-of-rack switch.",
+  "RegistryPrefix": "SwitchEvents",
+  "RegistryVersion": "1.0.0",
+  "OwningEntity": "OEM",
+  "Messages": {
+    "ConfigurationCommitted": {
+      "Description": "Configuration generation the object committed by %2 via %3 (%4 operations).",
+      "Message": "Configuration generation %1 committed by %2 via %3 (%4 operations).",
+      "MessageSeverity": "OK",
+      "NumberOfArgs": 4,
+      "ParamTypes": [
+        "number",
+        "string",
+        "string",
+        "number"
+      ],
+      "Resolution": "None."
+    },
+    "ConfigurationConfirmed": {
+      "Description": "Configuration generation the object confirmed by %2.",
+      "Message": "Configuration generation %1 confirmed by %2.",
+      "MessageSeverity": "OK",
+      "NumberOfArgs": 2,
+      "ParamTypes": [
+        "number",
+        "string"
+      ],
+      "Resolution": "None."
+    },
+    "ConfigurationRolledBack": {
+      "Description": "Configuration rolled back to generation the object: %2.",
+      "Message": "Configuration rolled back to generation %1: %2.",
+      "MessageSeverity": "Warning",
+      "NumberOfArgs": 2,
+      "ParamTypes": [
+        "number",
+        "string"
+      ],
+      "Resolution": "Review why the change was not confirmed."
+    },
+    "ConfigurationApplyFailed": {
+      "Description": "Applying the configuration from the object failed: %2.",
+      "Message": "Applying the configuration from %1 failed: %2.",
+      "MessageSeverity": "Warning",
+      "NumberOfArgs": 2,
+      "ParamTypes": [
+        "string",
+        "string"
+      ],
+      "Resolution": "Check the switch event log."
+    },
+    "RollbackIncomplete": {
+      "Description": "Rollback after a failed apply did not complete: the object.",
+      "Message": "Rollback after a failed apply did not complete: %1.",
+      "MessageSeverity": "Critical",
+      "NumberOfArgs": 1,
+      "ParamTypes": [
+        "string"
+      ],
+      "Resolution": "The BMC will reconcile the switch; check drift events."
+    },
+    "ConfigurationDriftDetected": {
+      "Description": "Switch configuration drifted from the BMC configuration on the object objects.",
+      "Message": "Switch configuration drifted from the BMC configuration on %1 objects.",
+      "MessageSeverity": "Critical",
+      "NumberOfArgs": 1,
+      "ParamTypes": [
+        "number"
+      ],
+      "Resolution": "Investigate who changed the switch; drift may indicate compromise."
+    },
+    "ConfigurationCorrupt": {
+      "Description": "Stored configuration generation the object failed its integrity check.",
+      "Message": "Stored configuration generation %1 failed its integrity check.",
+      "MessageSeverity": "Critical",
+      "NumberOfArgs": 1,
+      "ParamTypes": [
+        "number"
+      ],
+      "Resolution": "Investigate BMC storage tampering."
+    },
+    "FactoryDefaultApplied": {
+      "Description": "The factory-default switch configuration was applied.",
+      "Message": "The factory-default switch configuration was applied.",
+      "MessageSeverity": "Warning",
+      "NumberOfArgs": 0,
+      "ParamTypes": [],
+      "Resolution": "None."
+    },
+    "PortLinkUp": {
+      "Description": "Port the object link is up.",
+      "Message": "Port %1 link is up.",
+      "MessageSeverity": "OK",
+      "NumberOfArgs": 1,
+      "ParamTypes": [
+        "string"
+      ],
+      "Resolution": "None."
+    },
+    "PortLinkDown": {
+      "Description": "Port the object link is down.",
+      "Message": "Port %1 link is down.",
+      "MessageSeverity": "Warning",
+      "NumberOfArgs": 1,
+      "ParamTypes": [
+        "string"
+      ],
+      "Resolution": "Check the cable, the transceiver and the link partner."
+    },
+    "PortFlapDampened": {
+      "Description": "Port the object is flapping; link events are suppressed for %2 seconds.",
+      "Message": "Port %1 is flapping; link events are suppressed for %2 seconds.",
+      "MessageSeverity": "Warning",
+      "NumberOfArgs": 2,
+      "ParamTypes": [
+        "string",
+        "number"
+      ],
+      "Resolution": "Check the cable and transceiver."
+    },
+    "TransceiverInserted": {
+      "Description": "A transceiver was inserted in the object.",
+      "Message": "A transceiver was inserted in %1.",
+      "MessageSeverity": "OK",
+      "NumberOfArgs": 1,
+      "ParamTypes": [
+        "string"
+      ],
+      "Resolution": "None."
+    },
+    "TransceiverRemoved": {
+      "Description": "The transceiver in the object was removed.",
+      "Message": "The transceiver in %1 was removed.",
+      "MessageSeverity": "Warning",
+      "NumberOfArgs": 1,
+      "ParamTypes": [
+        "string"
+      ],
+      "Resolution": "None."
+    },
+    "TransceiverThresholdCrossed": {
+      "Description": "Transceiver the object %2 crossed its %3 threshold.",
+      "Message": "Transceiver %1 %2 crossed its %3 threshold.",
+      "MessageSeverity": "Warning",
+      "NumberOfArgs": 3,
+      "ParamTypes": [
+        "string",
+        "string",
+        "string"
+      ],
+      "Resolution": "Check the optics and fiber."
+    },
+    "ASICFault": {
+      "Description": "The switch ASIC reported a fault: the object.",
+      "Message": "The switch ASIC reported a fault: %1.",
+      "MessageSeverity": "Critical",
+      "NumberOfArgs": 1,
+      "ParamTypes": [
+        "string"
+      ],
+      "Resolution": "Collect a switch debug dump and contact support."
+    }
+  }
+}

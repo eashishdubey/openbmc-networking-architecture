@@ -1,0 +1,8 @@
+option('tests', type: 'feature', value: 'enabled', description: 'Build unit and conformance tests')
+option('dbus', type: 'feature', value: 'auto', description: 'Build the D-Bus daemons (needs sdbusplus, phosphor-logging, boost)')
+option('backend-switchdev', type: 'feature', value: 'enabled', description: 'Linux switchdev/netlink backend')
+option('backend-swss', type: 'feature', value: 'enabled', description: 'SONiC SWSS (CONFIG_DB) backend')
+option('backend-sai', type: 'feature', value: 'disabled', description: 'Direct SAI backend (needs vendor SAI headers and library)')
+option('hiredis', type: 'feature', value: 'auto', description: 'Real Redis client for the SWSS backend')
+option('state-dir', type: 'string', value: '/var/lib/phosphor-switchd', description: 'Persistent configuration directory')
+option('data-dir', type: 'string', value: '/usr/share/phosphor-switchd', description: 'Platform description and factory default')

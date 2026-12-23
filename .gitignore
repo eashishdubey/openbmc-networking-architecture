@@ -1,0 +1,13 @@
+# Build output
+/build*/
+compile_commands.json
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local state from switchd-sim runs, and secrets that must never be committed
+/state/
+*.key
+*.pem
+.env
+.env.*

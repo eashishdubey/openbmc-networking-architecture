@@ -1,0 +1,330 @@
+{
+  "@Redfish.Copyright": "SPDX-License-Identifier: Apache-2.0",
+  "@odata.type": "#MessageRegistry.v1_6_0.MessageRegistry",
+  "Id": "SwitchConfig.1.0.0",
+  "Name": "Switch configuration validation and commit messages",
+  "Language": "en",
+  "Description": "Switch configuration validation and commit messages for a BMC-managed top-of-rack switch.",
+  "RegistryPrefix": "SwitchConfig",
+  "RegistryVersion": "1.0.0",
+  "OwningEntity": "OEM",
+  "Messages": {
+    "InvalidVLANId": {
+      "Description": "VLAN ID the object is outside 1-4094.",
+      "Message": "VLAN ID %1 is outside 1-4094.",
+      "MessageSeverity": "Warning",
+      "NumberOfArgs": 1,
+      "ParamTypes": [
+        "number"
+      ],
+      "Resolution": "Use a VLAN ID between 1 and 4094."
+    },
+    "InvalidVLANRange": {
+      "Description": "VLAN range the object-%2 is invalid.",
+      "Message": "VLAN range %1-%2 is invalid.",
+      "MessageSeverity": "Warning",
+      "NumberOfArgs": 2,
+      "ParamTypes": [
+        "number",
+        "number"
+      ],
+      "Resolution": "Give ranges with start <= end inside 1-4094."
+    },
+    "VLANNotDefined": {
+      "Description": "VLAN the object is not defined on switch %2.",
+      "Message": "VLAN %1 is not defined on switch %2.",
+      "MessageSeverity": "Warning",
+      "NumberOfArgs": 2,
+      "ParamTypes": [
+        "number",
+        "string"
+      ],
+      "Resolution": "Create the VLAN first or in the same commit."
+    },
+    "PropertyNotValidForMode": {
+      "Description": "Property the object is not valid when the port mode is %2.",
+      "Message": "Property %1 is not valid when the port mode is %2.",
+      "MessageSeverity": "Warning",
+      "NumberOfArgs": 2,
+      "ParamTypes": [
+        "string",
+        "string"
+      ],
+      "Resolution": "Remove the property or change the mode."
+    },
+    "UnknownPort": {
+      "Description": "Port the object does not exist under the current breakout.",
+      "Message": "Port %1 does not exist under the current breakout.",
+      "MessageSeverity": "Warning",
+      "NumberOfArgs": 1,
+      "ParamTypes": [
+        "string"
+      ],
+      "Resolution": "Check the cage name and its breakout mode."
+    },
+    "UnknownCage": {
+      "Description": "Cage the object does not exist on this platform.",
+      "Message": "Cage %1 does not exist on this platform.",
+      "MessageSeverity": "Warning",
+      "NumberOfArgs": 1,
+      "ParamTypes": [
+        "string"
+      ],
+      "Resolution": "Use a cage listed in the switch inventory."
+    },
+    "BreakoutModeNotSupported": {
+      "Description": "Breakout mode the object is not supported by cage %2.",
+      "Message": "Breakout mode %1 is not supported by cage %2.",
+      "MessageSeverity": "Warning",
+      "NumberOfArgs": 2,
+      "ParamTypes": [
+        "string",
+        "string"
+      ],
+      "Resolution": "Choose one of the cage's BreakoutModes."
+    },
+    "BreakoutRecreatesPorts": {
+      "Description": "Changing the breakout of the object recreates its ports; their traffic stops until reconfigured.",
+      "Message": "Changing the breakout of %1 recreates its ports; their traffic stops until reconfigured.",
+      "MessageSeverity": "Warning",
+      "NumberOfArgs": 1,
+      "ParamTypes": [
+        "string"
+      ],
+      "Resolution": "Confirm the change during a maintenance window."
+    },
+    "SpeedNotSupported": {
+      "Description": "Speed the object Mb/s is not supported on port %2.",
+      "Message": "Speed %1 Mb/s is not supported on port %2.",
+      "MessageSeverity": "Warning",
+      "NumberOfArgs": 2,
+      "ParamTypes": [
+        "number",
+        "string"
+      ],
+      "Resolution": "Pick a speed the port's lanes support."
+    },
+    "FECIncompatible": {
+      "Description": "FEC mode the object is incompatible with the lane rate of port %2.",
+      "Message": "FEC mode %1 is incompatible with the lane rate of port %2.",
+      "MessageSeverity": "Warning",
+      "NumberOfArgs": 2,
+      "ParamTypes": [
+        "string",
+        "string"
+      ],
+      "Resolution": "Use RS544 for 50G-per-lane PAM4 or Auto."
+    },
+    "FeatureNotSupported": {
+      "Description": "Feature the object is not supported by the switch backend.",
+      "Message": "Feature %1 is not supported by the switch backend.",
+      "MessageSeverity": "Warning",
+      "NumberOfArgs": 1,
+      "ParamTypes": [
+        "string"
+      ],
+      "Resolution": "Remove the setting or use a backend that supports it."
+    },
+    "MTUOutOfRange": {
+      "Description": "MTU the object is outside the supported range.",
+      "Message": "MTU %1 is outside the supported range.",
+      "MessageSeverity": "Warning",
+      "NumberOfArgs": 1,
+      "ParamTypes": [
+        "number"
+      ],
+      "Resolution": "Use an MTU in the range the switch reports."
+    },
+    "CapacityExceeded": {
+      "Description": "The configuration exceeds the switch capacity for the object.",
+      "Message": "The configuration exceeds the switch capacity for %1.",
+      "MessageSeverity": "Warning",
+      "NumberOfArgs": 1,
+      "ParamTypes": [
+        "string"
+      ],
+      "Resolution": "Reduce the number of objects."
+    },
+    "InvalidLAGName": {
+      "Description": "LAG name the object is invalid.",
+      "Message": "LAG name %1 is invalid.",
+      "MessageSeverity": "Warning",
+      "NumberOfArgs": 1,
+      "ParamTypes": [
+        "string"
+      ],
+      "Resolution": "Use names of the form po<N>."
+    },
+    "LAGMemberConflict": {
+      "Description": "Port the object is a member of more than one LAG.",
+      "Message": "Port %1 is a member of more than one LAG.",
+      "MessageSeverity": "Warning",
+      "NumberOfArgs": 1,
+      "ParamTypes": [
+        "string"
+      ],
+      "Resolution": "Assign each port to at most one LAG."
+    },
+    "LAGMemberHasL2Config": {
+      "Description": "LAG member the object has its own VLAN configuration.",
+      "Message": "LAG member %1 has its own VLAN configuration.",
+      "MessageSeverity": "Warning",
+      "NumberOfArgs": 1,
+      "ParamTypes": [
+        "string"
+      ],
+      "Resolution": "Configure VLANs on the LAG, not its members."
+    },
+    "LAGMemberSpeedMismatch": {
+      "Description": "Members of LAG the object have different speeds.",
+      "Message": "Members of LAG %1 have different speeds.",
+      "MessageSeverity": "Warning",
+      "NumberOfArgs": 1,
+      "ParamTypes": [
+        "string"
+      ],
+      "Resolution": "Use members of equal speed."
+    },
+    "LAGMinLinksInvalid": {
+      "Description": "MinLinks of LAG the object is invalid.",
+      "Message": "MinLinks of LAG %1 is invalid.",
+      "MessageSeverity": "Warning",
+      "NumberOfArgs": 1,
+      "ParamTypes": [
+        "string"
+      ],
+      "Resolution": "Set MinLinks between 1 and the member count."
+    },
+    "StormRateInvalid": {
+      "Description": "Storm-control rate on the object is invalid.",
+      "Message": "Storm-control rate on %1 is invalid.",
+      "MessageSeverity": "Warning",
+      "NumberOfArgs": 1,
+      "ParamTypes": [
+        "string"
+      ],
+      "Resolution": "Use a positive rate; percentages must be 1-100."
+    },
+    "ProtectedObjectChange": {
+      "Description": "Object the object is protected; changing it requires force and a confirmed commit.",
+      "Message": "Object %1 is protected; changing it requires force and a confirmed commit.",
+      "MessageSeverity": "Critical",
+      "NumberOfArgs": 1,
+      "ParamTypes": [
+        "string"
+      ],
+      "Resolution": "Resubmit with force and confirm the commit after verifying management access."
+    },
+    "ManagementVLANRemoval": {
+      "Description": "Removing the management VLAN requires force and a confirmed commit.",
+      "Message": "Removing the management VLAN %1 requires force and a confirmed commit.",
+      "MessageSeverity": "Critical",
+      "NumberOfArgs": 1,
+      "ParamTypes": [
+        "number"
+      ],
+      "Resolution": "Resubmit with force, then confirm only after verifying management access."
+    },
+    "ValidationFailed": {
+      "Description": "The configuration was rejected: the object",
+      "Message": "The configuration was rejected: %1",
+      "MessageSeverity": "Warning",
+      "NumberOfArgs": 1,
+      "ParamTypes": [
+        "string"
+      ],
+      "Resolution": "Correct the listed errors and resubmit."
+    },
+    "ConfirmPending": {
+      "Description": "Generation the object is waiting for confirmation.",
+      "Message": "Generation %1 is waiting for confirmation.",
+      "MessageSeverity": "Warning",
+      "NumberOfArgs": 1,
+      "ParamTypes": [
+        "number"
+      ],
+      "Resolution": "Confirm or roll back the pending generation first."
+    },
+    "NoPendingConfirm": {
+      "Description": "There is no pending confirmation for generation the object.",
+      "Message": "There is no pending confirmation for generation %1.",
+      "MessageSeverity": "Warning",
+      "NumberOfArgs": 1,
+      "ParamTypes": [
+        "number"
+      ],
+      "Resolution": "None."
+    },
+    "PreconditionFailed": {
+      "Description": "The running generation is the object, not %2.",
+      "Message": "The running generation is %1, not %2.",
+      "MessageSeverity": "Warning",
+      "NumberOfArgs": 2,
+      "ParamTypes": [
+        "number",
+        "number"
+      ],
+      "Resolution": "Read the configuration again and retry."
+    },
+    "GenerationNotFound": {
+      "Description": "Configuration generation the object does not exist.",
+      "Message": "Configuration generation %1 does not exist.",
+      "MessageSeverity": "Warning",
+      "NumberOfArgs": 1,
+      "ParamTypes": [
+        "number"
+      ],
+      "Resolution": "List stored generations and choose one."
+    },
+    "ConfigParseError": {
+      "Description": "The configuration document could not be parsed: the object",
+      "Message": "The configuration document could not be parsed: %1",
+      "MessageSeverity": "Warning",
+      "NumberOfArgs": 1,
+      "ParamTypes": [
+        "string"
+      ],
+      "Resolution": "Fix the document."
+    },
+    "SchemaVersionUnsupported": {
+      "Description": "Schema version the object is not supported.",
+      "Message": "Schema version %1 is not supported.",
+      "MessageSeverity": "Warning",
+      "NumberOfArgs": 1,
+      "ParamTypes": [
+        "number"
+      ],
+      "Resolution": "Convert the document to a supported schema version."
+    },
+    "BackendApplyFailed": {
+      "Description": "The switch rejected the change: the object. The previous configuration was restored.",
+      "Message": "The switch rejected the change: %1. The previous configuration was restored.",
+      "MessageSeverity": "Critical",
+      "NumberOfArgs": 1,
+      "ParamTypes": [
+        "string"
+      ],
+      "Resolution": "Check the switch event log."
+    },
+    "PersistFailed": {
+      "Description": "The configuration could not be saved: the object. The change was undone.",
+      "Message": "The configuration could not be saved: %1. The change was undone.",
+      "MessageSeverity": "Critical",
+      "NumberOfArgs": 1,
+      "ParamTypes": [
+        "string"
+      ],
+      "Resolution": "Check BMC storage health."
+    },
+    "NotSupported": {
+      "Description": "The operation the object is not supported by this switch.",
+      "Message": "The operation %1 is not supported by this switch.",
+      "MessageSeverity": "Warning",
+      "NumberOfArgs": 1,
+      "ParamTypes": [
+        "string"
+      ],
+      "Resolution": "None."
+    }
+  }
+}

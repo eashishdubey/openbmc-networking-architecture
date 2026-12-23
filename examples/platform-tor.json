@@ -1,0 +1,349 @@
+{
+  "$schema": "../schemas/platform.schema.json",
+  "switchId": "tor0",
+  "managementVlan": 4000,
+  "protectedPorts": [
+    "cage33/1"
+  ],
+  "uplinkPorts": [
+    "cage31/1",
+    "cage32/1"
+  ],
+  "cages": {
+    "cage1": {
+      "type": "FrontPanel",
+      "lanes": 8,
+      "breakoutModes": [
+        "1x400G",
+        "2x200G",
+        "4x100G",
+        "8x50G"
+      ]
+    },
+    "cage2": {
+      "type": "FrontPanel",
+      "lanes": 8,
+      "breakoutModes": [
+        "1x400G",
+        "2x200G",
+        "4x100G",
+        "8x50G"
+      ]
+    },
+    "cage3": {
+      "type": "FrontPanel",
+      "lanes": 8,
+      "breakoutModes": [
+        "1x400G",
+        "2x200G",
+        "4x100G",
+        "8x50G"
+      ]
+    },
+    "cage4": {
+      "type": "FrontPanel",
+      "lanes": 8,
+      "breakoutModes": [
+        "1x400G",
+        "2x200G",
+        "4x100G",
+        "8x50G"
+      ]
+    },
+    "cage5": {
+      "type": "FrontPanel",
+      "lanes": 8,
+      "breakoutModes": [
+        "1x400G",
+        "2x200G",
+        "4x100G",
+        "8x50G"
+      ]
+    },
+    "cage6": {
+      "type": "FrontPanel",
+      "lanes": 8,
+      "breakoutModes": [
+        "1x400G",
+        "2x200G",
+        "4x100G",
+        "8x50G"
+      ]
+    },
+    "cage7": {
+      "type": "FrontPanel",
+      "lanes": 8,
+      "breakoutModes": [
+        "1x400G",
+        "2x200G",
+        "4x100G",
+        "8x50G"
+      ]
+    },
+    "cage8": {
+      "type": "FrontPanel",
+      "lanes": 8,
+      "breakoutModes": [
+        "1x400G",
+        "2x200G",
+        "4x100G",
+        "8x50G"
+      ]
+    },
+    "cage9": {
+      "type": "FrontPanel",
+      "lanes": 8,
+      "breakoutModes": [
+        "1x400G",
+        "2x200G",
+        "4x100G",
+        "8x50G"
+      ]
+    },
+    "cage10": {
+      "type": "FrontPanel",
+      "lanes": 8,
+      "breakoutModes": [
+        "1x400G",
+        "2x200G",
+        "4x100G",
+        "8x50G"
+      ]
+    },
+    "cage11": {
+      "type": "FrontPanel",
+      "lanes": 8,
+      "breakoutModes": [
+        "1x400G",
+        "2x200G",
+        "4x100G",
+        "8x50G"
+      ]
+    },
+    "cage12": {
+      "type": "FrontPanel",
+      "lanes": 8,
+      "breakoutModes": [
+        "1x400G",
+        "2x200G",
+        "4x100G",
+        "8x50G"
+      ]
+    },
+    "cage13": {
+      "type": "FrontPanel",
+      "lanes": 8,
+      "breakoutModes": [
+        "1x400G",
+        "2x200G",
+        "4x100G",
+        "8x50G"
+      ]
+    },
+    "cage14": {
+      "type": "FrontPanel",
+      "lanes": 8,
+      "breakoutModes": [
+        "1x400G",
+        "2x200G",
+        "4x100G",
+        "8x50G"
+      ]
+    },
+    "cage15": {
+      "type": "FrontPanel",
+      "lanes": 8,
+      "breakoutModes": [
+        "1x400G",
+        "2x200G",
+        "4x100G",
+        "8x50G"
+      ]
+    },
+    "cage16": {
+      "type": "FrontPanel",
+      "lanes": 8,
+      "breakoutModes": [
+        "1x400G",
+        "2x200G",
+        "4x100G",
+        "8x50G"
+      ]
+    },
+    "cage17": {
+      "type": "FrontPanel",
+      "lanes": 8,
+      "breakoutModes": [
+        "1x400G",
+        "2x200G",
+        "4x100G",
+        "8x50G"
+      ]
+    },
+    "cage18": {
+      "type": "FrontPanel",
+      "lanes": 8,
+      "breakoutModes": [
+        "1x400G",
+        "2x200G",
+        "4x100G",
+        "8x50G"
+      ]
+    },
+    "cage19": {
+      "type": "FrontPanel",
+      "lanes": 8,
+      "breakoutModes": [
+        "1x400G",
+        "2x200G",
+        "4x100G",
+        "8x50G"
+      ]
+    },
+    "cage20": {
+      "type": "FrontPanel",
+      "lanes": 8,
+      "breakoutModes": [
+        "1x400G",
+        "2x200G",
+        "4x100G",
+        "8x50G"
+      ]
+    },
+    "cage21": {
+      "type": "FrontPanel",
+      "lanes": 8,
+      "breakoutModes": [
+        "1x400G",
+        "2x200G",
+        "4x100G",
+        "8x50G"
+      ]
+    },
+    "cage22": {
+      "type": "FrontPanel",
+      "lanes": 8,
+      "breakoutModes": [
+        "1x400G",
+        "2x200G",
+        "4x100G",
+        "8x50G"
+      ]
+    },
+    "cage23": {
+      "type": "FrontPanel",
+      "lanes": 8,
+      "breakoutModes": [
+        "1x400G",
+        "2x200G",
+        "4x100G",
+        "8x50G"
+      ]
+    },
+    "cage24": {
+      "type": "FrontPanel",
+      "lanes": 8,
+      "breakoutModes": [
+        "1x400G",
+        "2x200G",
+        "4x100G",
+        "8x50G"
+      ]
+    },
+    "cage25": {
+      "type": "FrontPanel",
+      "lanes": 8,
+      "breakoutModes": [
+        "1x400G",
+        "2x200G",
+        "4x100G",
+        "8x50G"
+      ]
+    },
+    "cage26": {
+      "type": "FrontPanel",
+      "lanes": 8,
+      "breakoutModes": [
+        "1x400G",
+        "2x200G",
+        "4x100G",
+        "8x50G"
+      ]
+    },
+    "cage27": {
+      "type": "FrontPanel",
+      "lanes": 8,
+      "breakoutModes": [
+        "1x400G",
+        "2x200G",
+        "4x100G",
+        "8x50G"
+      ]
+    },
+    "cage28": {
+      "type": "FrontPanel",
+      "lanes": 8,
+      "breakoutModes": [
+        "1x400G",
+        "2x200G",
+        "4x100G",
+        "8x50G"
+      ]
+    },
+    "cage29": {
+      "type": "FrontPanel",
+      "lanes": 8,
+      "breakoutModes": [
+        "1x400G",
+        "2x200G",
+        "4x100G",
+        "8x50G"
+      ]
+    },
+    "cage30": {
+      "type": "FrontPanel",
+      "lanes": 8,
+      "breakoutModes": [
+        "1x400G",
+        "2x200G",
+        "4x100G",
+        "8x50G"
+      ]
+    },
+    "cage31": {
+      "type": "Uplink",
+      "lanes": 8,
+      "breakoutModes": [
+        "1x400G",
+        "2x200G",
+        "4x100G",
+        "8x50G"
+      ]
+    },
+    "cage32": {
+      "type": "Uplink",
+      "lanes": 8,
+      "breakoutModes": [
+        "1x400G",
+        "2x200G",
+        "4x100G",
+        "8x50G"
+      ]
+    },
+    "cage33": {
+      "type": "Internal",
+      "lanes": 1,
+      "breakoutModes": [
+        "1x10G"
+      ]
+    },
+    "cage34": {
+      "type": "HostFacing",
+      "lanes": 4,
+      "breakoutModes": [
+        "1x100G",
+        "4x25G"
+      ]
+    }
+  }
+}

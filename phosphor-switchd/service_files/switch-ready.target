@@ -1,0 +1,4 @@
+[Unit]
+Description=Switch subsystem initialised and persisted configuration applied
+Requires=xyz.openbmc_project.Network.Switch.service
+After=xyz.openbmc_project.Network.Switch.service

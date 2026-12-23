@@ -1,0 +1,38 @@
+[Unit]
+Description=Switch management authority (phosphor-switchd)
+# The ASIC keeps forwarding while this restarts (ADR-0001); restart freely.
+After=xyz.openbmc_project.ObjectMapper.service
+After=xyz.openbmc_project.Logging.service
+Wants=xyz.openbmc_project.Logging.service
+Before=switch-ready.target
+
+[Service]
+Type=dbus
+BusName=xyz.openbmc_project.Network.Switch
+ExecStart=/usr/libexec/phosphor-switchd/phosphor-switchd
+Restart=always
+RestartSec=2
+StartLimitIntervalSec=60
+StartLimitBurst=5
+StateDirectory=phosphor-switchd
+StateDirectoryMode=0700
+
+# Budgets (book chapter 18): set from measurements on target hardware.
+# Fan control and power capping must never compete with this daemon.
+MemoryMax=96M
+CPUQuota=40%
+Nice=5
+
+# Hardening. CAP_NET_ADMIN for the switchdev backend's netlink calls.
+CapabilityBoundingSet=CAP_NET_ADMIN
+AmbientCapabilities=CAP_NET_ADMIN
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/phosphor-switchd
+ProtectHome=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK AF_INET AF_INET6
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

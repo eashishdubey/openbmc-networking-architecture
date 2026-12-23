@@ -1,0 +1,42 @@
+{
+  "type": "switchdev",
+  "switchdev": {
+    "bridge": "br0",
+    "netdevs": {
+      "cage1/1": "swp1",
+      "cage2/1": "swp2",
+      "cage3/1": "swp3",
+      "cage4/1": "swp4",
+      "cage5/1": "swp5",
+      "cage6/1": "swp6",
+      "cage7/1": "swp7",
+      "cage8/1": "swp8",
+      "cage9/1": "swp9",
+      "cage10/1": "swp10",
+      "cage11/1": "swp11",
+      "cage12/1": "swp12",
+      "cage13/1": "swp13",
+      "cage14/1": "swp14",
+      "cage15/1": "swp15",
+      "cage16/1": "swp16",
+      "cage17/1": "swp17",
+      "cage18/1": "swp18",
+      "cage19/1": "swp19",
+      "cage20/1": "swp20",
+      "cage21/1": "swp21",
+      "cage22/1": "swp22",
+      "cage23/1": "swp23",
+      "cage24/1": "swp24",
+      "cage25/1": "swp25",
+      "cage26/1": "swp26",
+      "cage27/1": "swp27",
+      "cage28/1": "swp28",
+      "cage29/1": "swp29",
+      "cage30/1": "swp30",
+      "cage31/1": "swp31",
+      "cage32/1": "swp32",
+      "cage33/1": "swp33",
+      "cage34/1": "swp34"
+    }
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "switchId": "tor0",
+  "presence": {
+    "bus": 5,
+    "address": 60,
+    "register": 16,
+    "cages": [
+      "cage1",
+      "cage2",
+      "cage3",
+      "cage4",
+      "cage5",
+      "cage6",
+      "cage7",
+      "cage8",
+      "cage9",
+      "cage10",
+      "cage11",
+      "cage12",
+      "cage13",
+      "cage14",
+      "cage15",
+      "cage16",
+      "cage17",
+      "cage18",
+      "cage19",
+      "cage20",
+      "cage21",
+      "cage22",
+      "cage23",
+      "cage24",
+      "cage25",
+      "cage26",
+      "cage27",
+      "cage28",
+      "cage29",
+      "cage30",
+      "cage31",
+      "cage32"
+    ]
+  },
+  "cages": {
+    "cage1": {
+      "bus": 24
+    },
+    "cage2": {
+      "bus": 25
+    },
+    "cage3": {
+      "bus": 26
+    },
+    "cage4": {
+      "bus": 27
+    },
+    "cage5": {
+      "bus": 28
+    },
+    "cage6": {
+      "bus": 29
+    },
+    "cage7": {
+      "bus": 30
+    },
+    "cage8": {
+      "bus": 31
+    },
+    "cage9": {
+      "bus": 32
+    },
+    "cage10": {
+      "bus": 33
+    },
+    "cage11": {
+      "bus": 34
+    },
+    "cage12": {
+      "bus": 35
+    },
+    "cage13": {
+      "bus": 36
+    },
+    "cage14": {
+      "bus": 37
+    },
+    "cage15": {
+      "bus": 38
+    },
+    "cage16": {
+      "bus": 39
+    },
+    "cage17": {
+      "bus": 40
+    },
+    "cage18": {
+      "bus": 41
+    },
+    "cage19": {
+      "bus": 42
+    },
+    "cage20": {
+      "bus": 43
+    },
+    "cage21": {
+      "bus": 44
+    },
+    "cage22": {
+      "bus": 45
+    },
+    "cage23": {
+      "bus": 46
+    },
+    "cage24": {
+      "bus": 47
+    },
+    "cage25": {
+      "bus": 48
+    },
+    "cage26": {
+      "bus": 49
+    },
+    "cage27": {
+      "bus": 50
+    },
+    "cage28": {
+      "bus": 51
+    },
+    "cage29": {
+      "bus": 52
+    },
+    "cage30": {
+      "bus": 53
+    },
+    "cage31": {
+      "bus": 54
+    },
+    "cage32": {
+      "bus": 55
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "type": "swss",
+  "swss": {
+    "host": "169.254.0.2",
+    "port": 6379,
+    "db": 4,
+    "names": {
+      "cage1/1": "Ethernet0",
+      "cage2/1": "Ethernet8",
+      "cage3/1": "Ethernet16",
+      "cage4/1": "Ethernet24",
+      "cage5/1": "Ethernet32",
+      "cage6/1": "Ethernet40",
+      "cage7/1": "Ethernet48",
+      "cage8/1": "Ethernet56",
+      "cage9/1": "Ethernet64",
+      "cage10/1": "Ethernet72",
+      "cage11/1": "Ethernet80",
+      "cage12/1": "Ethernet88",
+      "cage13/1": "Ethernet96",
+      "cage14/1": "Ethernet104",
+      "cage15/1": "Ethernet112",
+      "cage16/1": "Ethernet120",
+      "cage17/1": "Ethernet128",
+      "cage18/1": "Ethernet136",
+      "cage19/1": "Ethernet144",
+      "cage20/1": "Ethernet152",
+      "cage21/1": "Ethernet160",
+      "cage22/1": "Ethernet168",
+      "cage23/1": "Ethernet176",
+      "cage24/1": "Ethernet184",
+      "cage25/1": "Ethernet192",
+      "cage26/1": "Ethernet200",
+      "cage27/1": "Ethernet208",
+      "cage28/1": "Ethernet216",
+      "cage29/1": "Ethernet224",
+      "cage30/1": "Ethernet232",
+      "cage31/1": "Ethernet240",
+      "cage32/1": "Ethernet248"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+# OpenBMC house style (abridged from openbmc/docs .clang-format).
+BasedOnStyle: LLVM
+IndentWidth: 4
+ColumnLimit: 80
+BreakBeforeBraces: Allman
+AccessModifierOffset: -2
+AllowShortFunctionsOnASingleLine: Empty
+AlwaysBreakTemplateDeclarations: Yes
+PointerAlignment: Left
+SortIncludes: true
+IncludeBlocks: Regroup
+IncludeCategories:
+  - Regex: '^"'
+    Priority: 1
+  - Regex: '^<(sdbusplus|phosphor-logging|boost|nlohmann|gtest|gmock)/'
+    Priority: 2
+  - Regex: '^<'
+    Priority: 3

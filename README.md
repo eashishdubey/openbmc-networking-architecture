@@ -1,1 +1,84 @@
 # openbmc-networking-architecture
+
+**The BMC as Switch Authority**: OpenBMC-based management of a platform's
+host CPUs and its top-of-rack Ethernet switch, where the BMC owns switch
+*intent, observation and trust* and never sits in the forwarding path.
+
+The BMC holds the desired configuration of the switch: VLANs, ports, LAGs,
+STP, breakout and storm control. It validates every change, programs the
+switch through a backend, persists signed configuration generations, rolls
+back automatically if a risky change is not confirmed, and reports drift.
+The ASIC keeps forwarding when the BMC restarts.
+
+## Layout
+
+| Path | What it is | Depends on |
+|---|---|---|
+| `libswitchcore/` | Pure C++23 core: model, validator, planner, commit engine, store, reconciler, observability | std, nlohmann_json, OpenSSL |
+| `backends/fake/` | Reference backend with fault injection | libswitchcore |
+| `backends/switchdev/` | Linux switchdev over raw rtnetlink (bridge VLANs, bonds) | libswitchcore |
+| `backends/swss/` | SONiC CONFIG_DB projection, minimal diffs (hiredis optional) | libswitchcore |
+| `backends/sai/` | Skeleton with the SAI mapping only; enabling it fails the build on purpose | — |
+| `libtransceiver/` | CMIS / SFF-8636 parsing, I2C poll scheduler with isolation | std |
+| `phosphor-switchd/` | Owner daemon (D-Bus, phosphor-logging) and `switchd-sim` host CLI | all of the above + sdbusplus |
+| `phosphor-transceiverd/` | Optics daemon: presence, inventory, DOM, temperature sensors | libtransceiver + sdbusplus |
+| `schemas/registries/` | Redfish message registries `SwitchConfig` and `SwitchEvents` | — |
+| `examples/` | Platform description, factory default, tenant config, backend configs | — |
+| `test/` | gtest unit tests, parameterized backend conformance suite | gtest |
+| `tools/` | `check_registry.py`, `check_layering.py` (run as meson tests) | python3 |
+
+The layering is enforced, not just intended. The core and the backends never
+include D-Bus, phosphor-logging or boost headers, and one backend never
+includes another's (`tools/check_layering.py`).
+
+## Build and test on a host (no BMC needed)
+
+```bash
+meson setup build -Ddbus=disabled
+```
+
+```bash
+meson test -C build
+```
+
+Run the commit pipeline from a shell:
+
+```bash
+build/phosphor-switchd/switchd-sim plan examples/platform-tor.json examples/factory-default.json examples/tenant-example.json
+```
+
+Sanitizer build (GCC 13 emits false-positive `array-bounds` and
+`stringop-overread` warnings inside libstdc++ under ASan; silence them only here):
+
+```bash
+meson setup build-asan -Ddbus=disabled -Db_sanitize=address,undefined -Db_lundef=false "-Dcpp_args=-Wno-array-bounds -Wno-stringop-overread"
+```
+
+Toolchain floor: GCC 13 (OpenBMC scarthgap), so no `<print>`.
+
+## Status: what is and is not verified
+
+| Component | State |
+|---|---|
+| libswitchcore, fake backend, libtransceiver | Built with `-Werror`; 129 gtest cases pass, also under ASan and UBSan |
+| SWSS backend | Built; CONFIG_DB projection and diff tested against an in-memory Redis. **Not run against a real SONiC.** |
+| switchdev backend | Built. **Not run**: the conformance suite skips it unless `SWITCHD_NETDEVSIM=1` and running as root |
+| phosphor-switchd / phosphor-transceiverd D-Bus code | **Written, never compiled**: sdbusplus was not available in the authoring environment. Expect fixes on first OpenBMC build. |
+| PDI YAML, bmcweb Redfish handlers, Yocto layer, ADRs, CI | **Not written yet** |
+
+## Design rules (short form)
+
+1. A single owner daemon. Every write goes through validate → plan → apply →
+   persist → publish.
+2. The whole document is the unit of change. Applying it is idempotent, and
+   a port that is absent means a port in its default state.
+3. Backends report capabilities. Validation refuses what the backend cannot
+   honour instead of failing halfway through.
+4. Changes to protected ports or the management VLAN need `force` and a
+   confirmed commit. An unconfirmed commit rolls back on a timer.
+5. Configuration generations are HMAC-signed and written atomically. A
+   corrupt generation is skipped and logged.
+6. Drift between the BMC's intent and the switch is a security signal and is
+   reported as such.
+
+License: Apache-2.0 (SPDX headers in every source file).

@@ -1,0 +1,171 @@
+{
+  "$schema": "../schemas/switch-config.schema.json",
+  "schemaVersion": 1,
+  "generation": 0,
+  "vlans": {
+    "4000": {
+      "name": "bmc-mgmt",
+      "learning": true
+    },
+    "100": {
+      "name": "tenant-a"
+    },
+    "200": {
+      "name": "tenant-b"
+    },
+    "300": {
+      "name": "storage"
+    }
+  },
+  "ports": {
+    "cage33/1": {
+      "admin": "Up",
+      "mtu": 1500,
+      "description": "BMC management uplink (protected)",
+      "l2": {
+        "mode": "Access",
+        "accessVlan": 4000
+      }
+    },
+    "cage1/1": {
+      "admin": "Up",
+      "speedMbps": 100000,
+      "fec": "RS544",
+      "mtu": 9100,
+      "description": "host1 NIC0",
+      "l2": {
+        "mode": "Access",
+        "accessVlan": 100,
+        "stpEdge": true,
+        "bpduGuard": true,
+        "storm": {
+          "broadcast": {
+            "unit": "PPS",
+            "rate": 10000
+          }
+        }
+      }
+    },
+    "cage1/2": {
+      "admin": "Up",
+      "speedMbps": 100000,
+      "fec": "RS544",
+      "mtu": 9100,
+      "description": "host2 NIC0",
+      "l2": {
+        "mode": "Access",
+        "accessVlan": 100,
+        "stpEdge": true,
+        "bpduGuard": true,
+        "storm": {
+          "broadcast": {
+            "unit": "PPS",
+            "rate": 10000
+          }
+        }
+      }
+    },
+    "cage1/3": {
+      "admin": "Up",
+      "speedMbps": 100000,
+      "fec": "RS544",
+      "mtu": 9100,
+      "description": "host3 NIC0",
+      "l2": {
+        "mode": "Access",
+        "accessVlan": 200,
+        "stpEdge": true,
+        "bpduGuard": true,
+        "storm": {
+          "broadcast": {
+            "unit": "PPS",
+            "rate": 10000
+          }
+        }
+      }
+    },
+    "cage1/4": {
+      "admin": "Up",
+      "speedMbps": 100000,
+      "fec": "RS544",
+      "mtu": 9100,
+      "description": "host4 NIC0",
+      "l2": {
+        "mode": "Access",
+        "accessVlan": 200,
+        "stpEdge": true,
+        "bpduGuard": true,
+        "storm": {
+          "broadcast": {
+            "unit": "PPS",
+            "rate": 10000
+          }
+        }
+      }
+    },
+    "cage2/1": {
+      "admin": "Up",
+      "mtu": 9100,
+      "description": "storage head",
+      "l2": {
+        "mode": "Trunk",
+        "nativeVlan": 300,
+        "allowed": [
+          [
+            100,
+            100
+          ],
+          [
+            200,
+            200
+          ]
+        ]
+      }
+    },
+    "cage31/1": {
+      "admin": "Up",
+      "mtu": 9100,
+      "description": "spine uplink"
+    },
+    "cage32/1": {
+      "admin": "Up",
+      "mtu": 9100,
+      "description": "spine uplink"
+    }
+  },
+  "stp": {
+    "protocol": "RSTP",
+    "bridgePriority": 32768
+  },
+  "breakout": {
+    "cage1": "4x100G"
+  },
+  "lags": {
+    "po1": {
+      "mode": "LACP",
+      "rate": "Fast",
+      "minLinks": 1,
+      "members": [
+        "cage31/1",
+        "cage32/1"
+      ],
+      "l2": {
+        "mode": "Trunk",
+        "allowed": [
+          [
+            100,
+            100
+          ],
+          [
+            200,
+            200
+          ],
+          [
+            300,
+            300
+          ]
+        ]
+      }
+    }
+  }
+}
