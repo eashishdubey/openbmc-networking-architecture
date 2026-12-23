@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-#include "switchcore/platform.hpp"
 #include "switchcore/types.hpp"
+
+#include "switchcore/platform.hpp"
 
 #include <algorithm>
 #include <charconv>
@@ -35,8 +36,8 @@ bool L2Config::carries(uint16_t vid) const
     {
         return true;
     }
-    return std::ranges::any_of(allowed,
-                               [vid](const auto& r) { return r.contains(vid); });
+    return std::ranges::any_of(allowed, [vid](const auto& r)
+                               { return r.contains(vid); });
 }
 
 PortConfig SwitchConfig::port(const std::string& key) const
@@ -67,8 +68,7 @@ std::optional<PortKey> PortKey::parse(std::string_view key)
     auto slash = key.rfind('/');
     // Exactly one '/', non-empty cage: "cage1/1/1" must not parse as cage
     // "cage1/1".
-    if (slash == std::string_view::npos || slash == 0 ||
-        key.find('/') != slash)
+    if (slash == std::string_view::npos || slash == 0 || key.find('/') != slash)
     {
         return std::nullopt;
     }
@@ -97,8 +97,9 @@ std::optional<BreakoutMode> BreakoutMode::parse(std::string_view mode)
     return BreakoutMode{*count, *gbps * 1000U};
 }
 
-std::string PlatformDescription::effectiveBreakout(const std::string& cage,
-                                                   const SwitchConfig& cfg) const
+std::string
+PlatformDescription::effectiveBreakout(const std::string& cage,
+                                       const SwitchConfig& cfg) const
 {
     if (auto it = cfg.breakout.find(cage); it != cfg.breakout.end())
     {
@@ -112,8 +113,8 @@ std::string PlatformDescription::effectiveBreakout(const std::string& cage,
     return c->second.breakoutModes.front();
 }
 
-std::vector<std::string> PlatformDescription::portsFor(
-    const SwitchConfig& cfg) const
+std::vector<std::string>
+PlatformDescription::portsFor(const SwitchConfig& cfg) const
 {
     std::vector<std::string> keys;
     for (const auto& [cage, info] : cages)

@@ -17,8 +17,8 @@ TEST(PortKey, ParsesAndFormats)
 
 TEST(PortKey, RejectsMalformed)
 {
-    for (const char* bad : {"", "cage1", "cage1/", "/1", "cage1/0", "cage1/x",
-                            "cage1/1/1"})
+    for (const char* bad :
+         {"", "cage1", "cage1/", "/1", "cage1/0", "cage1/x", "cage1/1/1"})
     {
         EXPECT_FALSE(PortKey::parse(bad)) << bad;
     }
@@ -71,6 +71,5 @@ TEST(EnumNames, RoundTrip)
     EXPECT_EQ(toString(Fec::RS544), "RS544");
     EXPECT_EQ(fromString<Fec>("RS528"), Fec::RS528);
     EXPECT_FALSE(fromString<Fec>("rs528")); // case-sensitive by design
-    EXPECT_EQ(fromString<VlanMode>(toString(VlanMode::Trunk)),
-              VlanMode::Trunk);
+    EXPECT_EQ(fromString<VlanMode>(toString(VlanMode::Trunk)), VlanMode::Trunk);
 }

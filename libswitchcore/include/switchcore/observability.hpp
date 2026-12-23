@@ -18,7 +18,8 @@
 namespace switchcore
 {
 
-// --- Flap dampening -----------------------------------------------------------
+// --- Flap dampening
+// -----------------------------------------------------------
 
 struct DampeningPolicy
 {
@@ -29,9 +30,9 @@ struct DampeningPolicy
 
 enum class DampDecision
 {
-    Emit,          ///< log the link event normally
+    Emit,           ///< log the link event normally
     StartDampening, ///< log PortFlapDampened once, then stay quiet
-    Suppress,      ///< drop the event
+    Suppress,       ///< drop the event
 };
 
 class FlapDampener
@@ -115,7 +116,8 @@ class CounterTracker
     std::map<std::string, CounterSnapshot> last;
 };
 
-// --- Forwarding explanation ----------------------------------------------------
+// --- Forwarding explanation
+// ----------------------------------------------------
 
 enum class BlockedReason
 {

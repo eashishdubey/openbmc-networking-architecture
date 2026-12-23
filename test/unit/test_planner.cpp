@@ -92,7 +92,8 @@ TEST_F(Planner, BreakoutBeforePortsOfThatCage)
     to.vlans[10] = {};
     to.ports["cage1/3"] = accessPort(10);
     auto paths = describeAll(makePlan(from, to, platform));
-    EXPECT_LT(indexOf(paths, "breakout/cage1"), indexOf(paths, "ports/cage1/3"));
+    EXPECT_LT(indexOf(paths, "breakout/cage1"),
+              indexOf(paths, "ports/cage1/3"));
 }
 
 TEST_F(Planner, RecreatedPortsApplyOnlyNonDefault)
@@ -123,7 +124,8 @@ TEST_F(Planner, PlanConvergesFakeBackend)
     to.lags["po1"].l2.mode = VlanMode::Trunk;
     to.lags["po1"].l2.allowed = {{10, 10}, {20, 20}};
 
-    ASSERT_TRUE(execute(makePlan({}, from, platform), be, ExecMode::StopOnError).ok());
+    ASSERT_TRUE(
+        execute(makePlan({}, from, platform), be, ExecMode::StopOnError).ok());
     auto rep = execute(makePlan(from, to, platform), be, ExecMode::StopOnError);
     ASSERT_TRUE(rep.ok()) << rep.errors.front();
     auto obs = be.observedConfig();
@@ -135,11 +137,14 @@ TEST_F(Planner, InversePlanRestores)
 {
     switchbe::FakeBackend be;
     ASSERT_TRUE(be.init(platform));
-    ASSERT_TRUE(execute(makePlan({}, from, platform), be, ExecMode::StopOnError).ok());
+    ASSERT_TRUE(
+        execute(makePlan({}, from, platform), be, ExecMode::StopOnError).ok());
     to.vlans[10] = {};
     to.ports["cage1/1"] = accessPort(10);
-    ASSERT_TRUE(execute(makePlan(from, to, platform), be, ExecMode::StopOnError).ok());
-    ASSERT_TRUE(execute(makePlan(to, from, platform), be, ExecMode::BestEffort).ok());
+    ASSERT_TRUE(
+        execute(makePlan(from, to, platform), be, ExecMode::StopOnError).ok());
+    ASSERT_TRUE(
+        execute(makePlan(to, from, platform), be, ExecMode::BestEffort).ok());
     EXPECT_TRUE(makePlan(*be.observedConfig(), from, platform).empty());
 }
 

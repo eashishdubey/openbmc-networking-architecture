@@ -1,0 +1,30 @@
+description: Ethernet physical-layer settings of a Port.
+properties:
+- name: SpeedMbps
+  type: uint32
+  description: 0 = the breakout mode's speed.
+  errors: &id001
+  - xyz.openbmc_project.Network.Switch.Error.ValidationFailed
+  - xyz.openbmc_project.Network.Switch.Error.ProtectedObjectChange
+  - xyz.openbmc_project.Network.Switch.Error.ConfirmRequired
+  - xyz.openbmc_project.Network.Switch.Error.ConfirmPending
+  - xyz.openbmc_project.Network.Switch.Error.BackendApplyFailed
+  - xyz.openbmc_project.Network.Switch.Error.PersistFailed
+  - xyz.openbmc_project.Network.Switch.Error.InternalError
+- name: FEC
+  type: enum[self.FECMode]
+  errors: *id001
+- name: AutoNegotiation
+  type: boolean
+  errors: *id001
+- name: NegotiatedSpeedMbps
+  type: uint32
+  flags:
+  - readonly
+enumerations:
+- name: FECMode
+  values:
+  - name: Auto
+  - name: None
+  - name: RS528
+  - name: RS544

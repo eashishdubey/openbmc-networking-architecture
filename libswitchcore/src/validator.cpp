@@ -13,26 +13,24 @@ namespace switchcore
 
 bool ValidationResult::ok() const
 {
-    return std::ranges::none_of(diagnostics, [](const auto& d) {
-        return d.level == Diagnostic::Level::Error;
-    });
+    return std::ranges::none_of(
+        diagnostics,
+        [](const auto& d) { return d.level == Diagnostic::Level::Error; });
 }
 
 std::vector<Diagnostic> ValidationResult::errors() const
 {
     std::vector<Diagnostic> out;
-    std::ranges::copy_if(diagnostics, std::back_inserter(out), [](auto& d) {
-        return d.level == Diagnostic::Level::Error;
-    });
+    std::ranges::copy_if(diagnostics, std::back_inserter(out), [](auto& d)
+                         { return d.level == Diagnostic::Level::Error; });
     return out;
 }
 
 std::vector<Diagnostic> ValidationResult::warnings() const
 {
     std::vector<Diagnostic> out;
-    std::ranges::copy_if(diagnostics, std::back_inserter(out), [](auto& d) {
-        return d.level == Diagnostic::Level::Warning;
-    });
+    std::ranges::copy_if(diagnostics, std::back_inserter(out), [](auto& d)
+                         { return d.level == Diagnostic::Level::Warning; });
     return out;
 }
 
@@ -44,9 +42,9 @@ class Checker
   public:
     Checker(const SwitchConfig& cand, const SwitchConfig& running,
             const PlatformDescription& platform, const Capabilities& caps,
-            const ValidateOptions& opts) :
-        cand(cand), running(running), platform(platform), caps(caps),
-        opts(opts)
+            const ValidateOptions& opts)
+        : cand(cand), running(running), platform(platform), caps(caps),
+          opts(opts)
     {
         for (const auto& k : platform.portsFor(cand))
         {
@@ -80,7 +78,8 @@ class Checker
     void warning(std::string_view id, std::string path, std::string message)
     {
         result.diagnostics.push_back({Diagnostic::Level::Warning,
-                                      std::string(id), std::move(path),
+                                      std::string(id),
+                                      std::move(path),
                                       {},
                                       std::move(message)});
     }
@@ -200,9 +199,9 @@ class Checker
         if (l2.storm)
         {
             requireFeature(feature::StormControl, path);
-            for (const auto* rule : {&l2.storm->broadcast,
-                                     &l2.storm->unknownUnicast,
-                                     &l2.storm->multicast})
+            for (const auto* rule :
+                 {&l2.storm->broadcast, &l2.storm->unknownUnicast,
+                  &l2.storm->multicast})
             {
                 if (*rule && (*rule)->unit == RateUnit::Percent &&
                     (*rule)->rate > 100)
@@ -225,7 +224,8 @@ class Checker
         {
             return 0;
         }
-        auto bm = BreakoutMode::parse(platform.effectiveBreakout(pk->cage, cand));
+        auto bm =
+            BreakoutMode::parse(platform.effectiveBreakout(pk->cage, cand));
         return bm ? bm->speedMbps : 0;
     }
 
@@ -313,8 +313,8 @@ class Checker
             const std::string path = "lags/" + name;
             const bool nameOk =
                 name.size() > 2 && name.starts_with("po") &&
-                std::ranges::all_of(name.substr(2),
-                                    [](char c) { return c >= '0' && c <= '9'; });
+                std::ranges::all_of(name.substr(2), [](char c)
+                                    { return c >= '0' && c <= '9'; });
             if (!nameOk)
             {
                 error(msg::InvalidLAGName, path,
@@ -379,17 +379,17 @@ class Checker
     {
         switch (cand.stp.protocol)
         {
-            case StpProtocol::None:
-                break;
-            case StpProtocol::STP:
-                requireFeature(feature::StpStp, "stp");
-                break;
-            case StpProtocol::RSTP:
-                requireFeature(feature::StpRstp, "stp");
-                break;
-            case StpProtocol::MSTP:
-                requireFeature(feature::StpMstp, "stp");
-                break;
+        case StpProtocol::None:
+            break;
+        case StpProtocol::STP:
+            requireFeature(feature::StpStp, "stp");
+            break;
+        case StpProtocol::RSTP:
+            requireFeature(feature::StpRstp, "stp");
+            break;
+        case StpProtocol::MSTP:
+            requireFeature(feature::StpMstp, "stp");
+            break;
         }
     }
 

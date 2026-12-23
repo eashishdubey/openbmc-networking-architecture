@@ -72,10 +72,12 @@ TEST(ConfigDb, LagMembersUsePortChannel)
 
 TEST(ConfigDbDiff, MinimalAndOrdered)
 {
-    ConfigDb before{{"VLAN|Vlan10", {{"vlanid", "10"}}},
-                    {"VLAN_MEMBER|Vlan10|Ethernet0", {{"tagging_mode", "untagged"}}}};
-    ConfigDb after{{"VLAN|Vlan20", {{"vlanid", "20"}}},
-                   {"VLAN_MEMBER|Vlan20|Ethernet0", {{"tagging_mode", "untagged"}}}};
+    ConfigDb before{
+        {"VLAN|Vlan10", {{"vlanid", "10"}}},
+        {"VLAN_MEMBER|Vlan10|Ethernet0", {{"tagging_mode", "untagged"}}}};
+    ConfigDb after{
+        {"VLAN|Vlan20", {{"vlanid", "20"}}},
+        {"VLAN_MEMBER|Vlan20|Ethernet0", {{"tagging_mode", "untagged"}}}};
     auto ops = diff(before, after);
     ASSERT_EQ(ops.size(), 4u);
     // Members are deleted before their parent, parents created before members.

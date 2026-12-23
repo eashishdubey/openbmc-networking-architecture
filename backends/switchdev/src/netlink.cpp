@@ -3,6 +3,10 @@
 
 #include "switchcore/registry.hpp"
 
+#include <array>
+#include <cerrno>
+#include <cstring>
+#include <format>
 #include <linux/if_bridge.h>
 #include <linux/if_link.h>
 #include <linux/netlink.h>
@@ -10,11 +14,6 @@
 #include <net/if.h>
 #include <sys/socket.h>
 #include <unistd.h>
-
-#include <array>
-#include <cerrno>
-#include <cstring>
-#include <format>
 
 namespace switchbe::nl
 {
@@ -226,8 +225,8 @@ Status setBridgeStp(Socket& s, int bridgeIfindex, bool enabled)
 Status bridgeVlan(Socket& s, int ifindex, uint16_t start, uint16_t end,
                   bool pvid, bool untagged, bool add, bool self)
 {
-    auto m = linkMessage(add ? RTM_SETLINK : RTM_DELLINK, 0, ifindex,
-                         AF_BRIDGE);
+    auto m =
+        linkMessage(add ? RTM_SETLINK : RTM_DELLINK, 0, ifindex, AF_BRIDGE);
     auto spec = m.beginNest(IFLA_AF_SPEC);
     if (self)
     {
@@ -260,8 +259,8 @@ Status bridgeVlan(Socket& s, int ifindex, uint16_t start, uint16_t end,
     return s.transact(m);
 }
 
-Status createBond(Socket& s, const std::string& name, bool lacp,
-                  bool fastRate, uint32_t minLinks)
+Status createBond(Socket& s, const std::string& name, bool lacp, bool fastRate,
+                  uint32_t minLinks)
 {
     auto m = linkMessage(RTM_NEWLINK, NLM_F_CREATE, 0);
     m.attrString(IFLA_IFNAME, name);

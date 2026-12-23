@@ -39,11 +39,12 @@ std::string pdi(std::string_view group, std::string_view value)
 class SwitchError final : public sdbusplus::exception::generated_exception
 {
   public:
-    SwitchError(std::string_view messageId, std::string message) :
-        errName(std::string(ifacePrefix) + ".Error." +
-                std::string(messageId.substr(messageId.rfind('.') + 1))),
-        errDescription(std::string(messageId) + ": " + std::move(message))
-    {}
+    SwitchError(std::string_view messageId, std::string message)
+        : errName(std::string(ifacePrefix) + ".Error." +
+                  std::string(messageId.substr(messageId.rfind('.') + 1))),
+          errDescription(std::string(messageId) + ": " + std::move(message))
+    {
+    }
     const char* name() const noexcept override
     {
         return errName.c_str();
@@ -74,9 +75,8 @@ template <typename E>
 E fromPdi(std::string_view value)
 {
     const auto dot = value.rfind('.');
-    auto v = fromString<E>(dot == std::string_view::npos
-                               ? value
-                               : value.substr(dot + 1));
+    auto v = fromString<E>(
+        dot == std::string_view::npos ? value : value.substr(dot + 1));
     if (!v)
     {
         throwDbus(std::string(msg::NotSupported),
@@ -121,9 +121,9 @@ DiagList toDbus(const std::vector<Diagnostic>& diags)
 
 DbusService::DbusService(std::shared_ptr<sdbusplus::asio::connection> conn,
                          CommitEngine& engine, ConfigStore& store,
-                         Backend& backend, EventSink& events) :
-    conn(conn), server(conn), engine(engine), store(store), backend(backend),
-    events(events)
+                         Backend& backend, EventSink& events)
+    : conn(conn), server(conn), engine(engine), store(store), backend(backend),
+      events(events)
 {
     addSwitchObject();
     for (const auto& key : engine.platform().portsFor(engine.running()))
@@ -202,26 +202,31 @@ void DbusService::commitChange(const std::function<void(SwitchConfig&)>& mutate)
 
 void DbusService::addSwitchObject()
 {
-    configIface = server.add_interface(
-        switchPath(), std::string(ifacePrefix) + ".Configuration");
+    configIface = server.add_interface(switchPath(), std::string(ifacePrefix) +
+                                                         ".Configuration");
     configIface->register_property("Generation", engine.running().generation);
     configIface->register_property("PendingConfirmGeneration", uint64_t{0});
     configIface->register_property("BackendName", backend.name());
 
-    configIface->register_method("Get",
-                                 [this] { return serialize(engine.running()); });
-    configIface->register_method("Validate", [this](const std::string& doc) {
-        auto cand = parseConfig(doc);
-        if (!cand)
-        {
-            throwDbus(cand.error().messageId, cand.error().message);
-        }
-        return toDbus(engine.dryRun(*cand, {}).diagnostics);
-    });
+    configIface->register_method("Get", [this]
+                                 { return serialize(engine.running()); });
     configIface->register_method(
-        "Apply", [this](const std::string& doc, const std::string& user,
-                        const std::string& source, uint32_t confirmSeconds,
-                        bool force, uint64_t ifMatch) {
+        "Validate",
+        [this](const std::string& doc)
+        {
+            auto cand = parseConfig(doc);
+            if (!cand)
+            {
+                throwDbus(cand.error().messageId, cand.error().message);
+            }
+            return toDbus(engine.dryRun(*cand, {}).diagnostics);
+        });
+    configIface->register_method(
+        "Apply",
+        [this](const std::string& doc, const std::string& user,
+               const std::string& source, uint32_t confirmSeconds, bool force,
+               uint64_t ifMatch)
+        {
             auto cand = parseConfig(doc);
             if (!cand)
             {
@@ -239,7 +244,9 @@ void DbusService::addSwitchObject()
             return std::make_tuple(r->generation, r->pendingConfirm);
         });
     configIface->register_method(
-        "Confirm", [this](uint64_t generation, const std::string& user) {
+        "Confirm",
+        [this](uint64_t generation, const std::string& user)
+        {
             if (auto s = engine.confirm(generation, user); !s)
             {
                 throwDbus(s.error().messageId, s.error().message);
@@ -247,10 +254,12 @@ void DbusService::addSwitchObject()
             boost::asio::post(conn->get_io_context(), [this] { refresh(); });
         });
     configIface->register_method(
-        "Rollback", [this](uint64_t generation, const std::string& user,
-                           const std::string& source) {
-            auto r = engine.rollbackTo(generation,
-                                       {.user = user, .source = source});
+        "Rollback",
+        [this](uint64_t generation, const std::string& user,
+               const std::string& source)
+        {
+            auto r =
+                engine.rollbackTo(generation, {.user = user, .source = source});
             if (!r)
             {
                 throwDbus(r.error().messageId, r.error().message);
@@ -265,7 +274,9 @@ void DbusService::addSwitchObject()
     vlanCreateIface = server.add_interface(
         switchPath(), std::string(ifacePrefix) + ".VLAN.Create");
     vlanCreateIface->register_method(
-        "CreateVLAN", [this](uint16_t vid, const std::string& name) {
+        "CreateVLAN",
+        [this](uint16_t vid, const std::string& name)
+        {
             commitChange([&](SwitchConfig& c) { c.vlans[vid] = {name, true}; });
             return sdbusplus::object_path(vlanPath(vid));
         });
@@ -274,12 +285,16 @@ void DbusService::addSwitchObject()
     lagCreateIface = server.add_interface(
         switchPath(), std::string(ifacePrefix) + ".LAG.Create");
     lagCreateIface->register_method(
-        "CreateLAG", [this](const std::string& name, const std::string& mode) {
-            commitChange([&](SwitchConfig& c) {
-                LagConfig l;
-                l.mode = fromPdi<LagMode>(mode);
-                c.lags[name] = l;
-            });
+        "CreateLAG",
+        [this](const std::string& name, const std::string& mode)
+        {
+            commitChange(
+                [&](SwitchConfig& c)
+                {
+                    LagConfig l;
+                    l.mode = fromPdi<LagMode>(mode);
+                    c.lags[name] = l;
+                });
             return sdbusplus::object_path(lagPath(name));
         });
     lagCreateIface->initialize();
@@ -304,89 +319,88 @@ void DbusService::addPort(const std::string& key)
     const std::string* keyp = &portIfaces.find(key)->first;
     auto rw = [this, keyp]<typename T>(Iface& iface, const std::string& name,
                                        T init,
-                                       void (*apply)(PortConfig&, const T&)) {
-        iface->register_property(
-            name, init, [this, keyp, apply](const T& req, T& cur) {
-                if (!publishing)
-                {
-                    commitChange([&](SwitchConfig& c) {
-                        auto p = c.port(*keyp);
-                        apply(p, req);
-                        c.ports[*keyp] = p;
-                    });
-                }
-                cur = req;
-                return true;
-            });
+                                       void (*apply)(PortConfig&, const T&))
+    {
+        iface->register_property(name, init,
+                                 [this, keyp, apply](const T& req, T& cur)
+                                 {
+                                     if (!publishing)
+                                     {
+                                         commitChange(
+                                             [&](SwitchConfig& c)
+                                             {
+                                                 auto p = c.port(*keyp);
+                                                 apply(p, req);
+                                                 c.ports[*keyp] = p;
+                                             });
+                                     }
+                                     cur = req;
+                                     return true;
+                                 });
     };
 
     auto port = server.add_interface(path, std::string(ifacePrefix) + ".Port");
-    rw.operator()<std::string>(
-        port, "AdminState", pdi("Port.State", toString(cfg.admin)),
-        [](PortConfig& p, const std::string& v) {
-            p.admin = fromPdi<AdminState>(v);
-        });
+    rw.operator()<std::string>(port, "AdminState",
+                               pdi("Port.State", toString(cfg.admin)),
+                               [](PortConfig& p, const std::string& v)
+                               { p.admin = fromPdi<AdminState>(v); });
     rw.operator()<uint16_t>(port, "MTU", cfg.mtu,
-                            [](PortConfig& p, const uint16_t& v) { p.mtu = v; });
+                            [](PortConfig& p, const uint16_t& v)
+                            { p.mtu = v; });
     rw.operator()<std::string>(port, "Description", cfg.description,
-                               [](PortConfig& p, const std::string& v) {
-                                   p.description = v;
-                               });
+                               [](PortConfig& p, const std::string& v)
+                               { p.description = v; });
     port->register_property("OperState", pdi("Port.OperStatus", "NotPresent"));
     port->register_property("ForwardingBlockedReasons",
                             std::vector<std::string>{});
     port->initialize();
     ifs["Port"] = port;
 
-    auto eth = server.add_interface(path,
-                                    std::string(ifacePrefix) + ".Port.Ethernet");
+    auto eth =
+        server.add_interface(path, std::string(ifacePrefix) + ".Port.Ethernet");
     rw.operator()<uint32_t>(eth, "SpeedMbps", cfg.speedMbps,
-                            [](PortConfig& p, const uint32_t& v) {
-                                p.speedMbps = v;
-                            });
-    rw.operator()<std::string>(eth, "FEC",
-                               pdi("Port.Ethernet.FECMode", toString(cfg.fec)),
-                               [](PortConfig& p, const std::string& v) {
-                                   p.fec = fromPdi<Fec>(v);
-                               });
+                            [](PortConfig& p, const uint32_t& v)
+                            { p.speedMbps = v; });
+    rw.operator()<std::string>(
+        eth, "FEC", pdi("Port.Ethernet.FECMode", toString(cfg.fec)),
+        [](PortConfig& p, const std::string& v) { p.fec = fromPdi<Fec>(v); });
     rw.operator()<bool>(eth, "AutoNegotiation", cfg.autoneg,
                         [](PortConfig& p, const bool& v) { p.autoneg = v; });
     eth->register_property("NegotiatedSpeedMbps", uint32_t{0});
     eth->initialize();
     ifs["Ethernet"] = eth;
 
-    auto vlan = server.add_interface(path,
-                                     std::string(ifacePrefix) + ".Port.VLAN");
+    auto vlan =
+        server.add_interface(path, std::string(ifacePrefix) + ".Port.VLAN");
     rw.operator()<std::string>(vlan, "Mode",
                                pdi("Port.VLAN.Mode", toString(cfg.l2.mode)),
-                               [](PortConfig& p, const std::string& v) {
-                                   p.l2.mode = fromPdi<VlanMode>(v);
-                               });
+                               [](PortConfig& p, const std::string& v)
+                               { p.l2.mode = fromPdi<VlanMode>(v); });
     rw.operator()<uint16_t>(vlan, "AccessVLAN", cfg.l2.accessVlan,
-                            [](PortConfig& p, const uint16_t& v) {
-                                p.l2.accessVlan = v;
-                            });
+                            [](PortConfig& p, const uint16_t& v)
+                            { p.l2.accessVlan = v; });
     rw.operator()<uint16_t>(vlan, "NativeVLAN", cfg.l2.nativeVlan,
-                            [](PortConfig& p, const uint16_t& v) {
-                                p.l2.nativeVlan = v;
-                            });
+                            [](PortConfig& p, const uint16_t& v)
+                            { p.l2.nativeVlan = v; });
     rw.operator()<AllowedList>(vlan, "AllowedVLANs", toDbus(cfg.l2.allowed),
-                               [](PortConfig& p, const AllowedList& v) {
-                                   p.l2.allowed = fromDbus(v);
-                               });
+                               [](PortConfig& p, const AllowedList& v)
+                               { p.l2.allowed = fromDbus(v); });
     vlan->initialize();
     ifs["VLAN"] = vlan;
 
-    auto counters = server.add_interface(
-        path, std::string(ifacePrefix) + ".Port.Counters");
-    counters->register_method("Get", [this, key] {
-        auto snap = backend.counters(key);
-        if (!snap)
-        {
-            throwDbus(snap.error().messageId, snap.error().message);
-        }
-        return snap->values;
-    });
+    auto counters =
+        server.add_interface(path, std::string(ifacePrefix) + ".Port.Counters");
+    counters->register_method("Get",
+                              [this, key]
+                              {
+                                  auto snap = backend.counters(key);
+                                  if (!snap)
+                                  {
+                                      throwDbus(snap.error().messageId,
+                                                snap.error().message);
+                                  }
+                                  return snap->values;
+                              });
     counters->initialize();
     ifs["Counters"] = counters;
 
@@ -407,9 +421,12 @@ void DbusService::addPort(const std::string& key)
 
 void DbusService::syncVlans()
 {
-    for (auto& [vid, iface] : vlanIfaces)
+    for (auto& [vid, ifaces] : vlanIfaces)
     {
-        server.remove_interface(iface);
+        for (auto& iface : ifaces)
+        {
+            server.remove_interface(iface);
+        }
     }
     vlanIfaces.clear();
     const auto& running = engine.running();
@@ -420,47 +437,58 @@ void DbusService::syncVlans()
         const uint16_t v = vid;
         iface->register_property("VLANId", v);
         iface->register_property(
-            "Name", cfg.name, [this, v](const std::string& req, std::string& cur) {
+            "Name", cfg.name,
+            [this, v](const std::string& req, std::string& cur)
+            {
                 if (!publishing)
                 {
-                    commitChange([&](SwitchConfig& c) { c.vlans[v].name = req; });
+                    commitChange([&](SwitchConfig& c)
+                                 { c.vlans[v].name = req; });
                 }
                 cur = req;
                 return true;
             });
-        iface->register_property(
-            "MACLearning", cfg.learning, [this, v](const bool& req, bool& cur) {
-                if (!publishing)
-                {
-                    commitChange(
-                        [&](SwitchConfig& c) { c.vlans[v].learning = req; });
-                }
-                cur = req;
-                return true;
-            });
+        iface->register_property("MACLearning", cfg.learning,
+                                 [this, v](const bool& req, bool& cur)
+                                 {
+                                     if (!publishing)
+                                     {
+                                         commitChange(
+                                             [&](SwitchConfig& c)
+                                             { c.vlans[v].learning = req; });
+                                     }
+                                     cur = req;
+                                     return true;
+                                 });
         // Read-only view; the port side is authoritative (ADR-0006).
-        std::vector<std::string> members;
+        std::vector<sdbusplus::object_path> members;
         for (const auto& [key, p] : running.ports)
         {
             if (p.l2.carries(v))
             {
-                members.push_back(portPath(key));
+                members.emplace_back(portPath(key));
             }
         }
         iface->register_property("Members", members);
-        iface->register_method("Delete", [this, v] {
-            commitChange([&](SwitchConfig& c) { c.vlans.erase(v); });
-        });
         iface->initialize();
-        vlanIfaces[vid] = iface;
+        auto del = server.add_interface(vlanPath(vid),
+                                        "xyz.openbmc_project.Object.Delete");
+        del->register_method(
+            "Delete", [this, v]
+            { commitChange([&](SwitchConfig& c) { c.vlans.erase(v); }); });
+        del->initialize();
+        vlanIfaces[vid] = {iface, del};
     }
 }
 
 void DbusService::syncLags()
 {
-    for (auto& [name, iface] : lagIfaces)
+    for (auto& [name, ifaces] : lagIfaces)
     {
-        server.remove_interface(iface);
+        for (auto& iface : ifaces)
+        {
+            server.remove_interface(iface);
+        }
     }
     lagIfaces.clear();
     for (const auto& [name, cfg] : engine.running().lags)
@@ -469,14 +497,14 @@ void DbusService::syncLags()
                                           std::string(ifacePrefix) + ".LAG");
         // See addPort(): capture a pointer to the stable map key, never a
         // std::string, in property setters.
-        lagIfaces[name] = nullptr;
+        lagIfaces[name];
         const std::string* np = &lagIfaces.find(name)->first;
-        auto set = [this, np](auto mutate) {
-            commitChange([&](SwitchConfig& c) { mutate(c.lags[*np]); });
-        };
+        auto set = [this, np](auto mutate)
+        { commitChange([&](SwitchConfig& c) { mutate(c.lags[*np]); }); };
         iface->register_property(
             "Mode", pdi("LAG.Mode", toString(cfg.mode)),
-            [this, set](const std::string& req, std::string& cur) {
+            [this, set](const std::string& req, std::string& cur)
+            {
                 if (!publishing)
                 {
                     set([&](LagConfig& l) { l.mode = fromPdi<LagMode>(req); });
@@ -486,7 +514,8 @@ void DbusService::syncLags()
             });
         iface->register_property(
             "LACPRate", pdi("LAG.LACPRate", toString(cfg.rate)),
-            [this, set](const std::string& req, std::string& cur) {
+            [this, set](const std::string& req, std::string& cur)
+            {
                 if (!publishing)
                 {
                     set([&](LagConfig& l) { l.rate = fromPdi<LacpRate>(req); });
@@ -494,20 +523,22 @@ void DbusService::syncLags()
                 cur = req;
                 return true;
             });
-        iface->register_property(
-            "MinLinks", cfg.minLinks,
-            [this, set](const uint8_t& req, uint8_t& cur) {
-                if (!publishing)
-                {
-                    set([&](LagConfig& l) { l.minLinks = req; });
-                }
-                cur = req;
-                return true;
-            });
+        iface->register_property("MinLinks", cfg.minLinks,
+                                 [this, set](const uint8_t& req, uint8_t& cur)
+                                 {
+                                     if (!publishing)
+                                     {
+                                         set([&](LagConfig& l)
+                                             { l.minLinks = req; });
+                                     }
+                                     cur = req;
+                                     return true;
+                                 });
         iface->register_property(
             "Members", cfg.members,
             [this, set](const std::vector<std::string>& req,
-                        std::vector<std::string>& cur) {
+                        std::vector<std::string>& cur)
+            {
                 if (!publishing)
                 {
                     set([&](LagConfig& l) { l.members = req; });
@@ -515,11 +546,14 @@ void DbusService::syncLags()
                 cur = req;
                 return true;
             });
-        iface->register_method("Delete", [this, np] {
-            commitChange([&](SwitchConfig& c) { c.lags.erase(*np); });
-        });
         iface->initialize();
-        lagIfaces[name] = iface;
+        auto del = server.add_interface(lagPath(name),
+                                        "xyz.openbmc_project.Object.Delete");
+        del->register_method(
+            "Delete", [this, np]
+            { commitChange([&](SwitchConfig& c) { c.lags.erase(*np); }); });
+        del->initialize();
+        lagIfaces[name] = {iface, del};
     }
 }
 
@@ -528,9 +562,9 @@ void DbusService::refresh()
     publishing = true;
     const auto& running = engine.running();
     configIface->set_property("Generation", running.generation);
-    configIface->set_property(
-        "PendingConfirmGeneration",
-        engine.pending() ? engine.pending()->generation : uint64_t{0});
+    configIface->set_property("PendingConfirmGeneration",
+                              engine.pending() ? engine.pending()->generation
+                                               : uint64_t{0});
 
     // Ports appear/disappear with breakout.
     const auto keys = engine.platform().portsFor(running);
@@ -607,46 +641,43 @@ void DbusService::onBackendEvent(const BackendEvent& e)
     using K = BackendEvent::Kind;
     switch (e.kind)
     {
-        case K::LinkUp:
-        case K::LinkDown:
+    case K::LinkUp:
+    case K::LinkDown:
+    {
+        auto d =
+            dampener.onTransition(e.port, std::chrono::steady_clock::now());
+        if (d == DampDecision::StartDampening)
         {
-            auto d = dampener.onTransition(e.port,
-                                           std::chrono::steady_clock::now());
-            if (d == DampDecision::StartDampening)
-            {
-                events.emit({std::string(msg::PortFlapDampened),
-                             EventSeverity::Warning,
-                             {e.port}});
-            }
-            else if (d == DampDecision::Emit)
-            {
-                const bool uplink =
-                    engine.platform().uplinkPorts.contains(e.port);
-                events.emit({std::string(e.kind == K::LinkUp
-                                             ? msg::PortLinkUp
-                                             : msg::PortLinkDown),
-                             e.kind == K::LinkDown && uplink
-                                 ? EventSeverity::Warning
-                                 : EventSeverity::OK,
-                             {e.port, e.detail}});
-            }
-            break;
+            events.emit({std::string(msg::PortFlapDampened),
+                         EventSeverity::Warning,
+                         {e.port}});
         }
-        case K::ModuleInserted:
-            events.emit({std::string(msg::TransceiverInserted),
-                         EventSeverity::OK,
-                         {e.port}});
-            break;
-        case K::ModuleRemoved:
-            events.emit({std::string(msg::TransceiverRemoved),
-                         EventSeverity::OK,
-                         {e.port}});
-            break;
-        case K::AsicFault:
-            events.emit({std::string(msg::ASICFault),
-                         EventSeverity::Critical,
-                         {e.detail}});
-            break;
+        else if (d == DampDecision::Emit)
+        {
+            const bool uplink = engine.platform().uplinkPorts.contains(e.port);
+            events.emit({std::string(e.kind == K::LinkUp ? msg::PortLinkUp
+                                                         : msg::PortLinkDown),
+                         e.kind == K::LinkDown && uplink
+                             ? EventSeverity::Warning
+                             : EventSeverity::OK,
+                         {e.port, e.detail}});
+        }
+        break;
+    }
+    case K::ModuleInserted:
+        events.emit({std::string(msg::TransceiverInserted),
+                     EventSeverity::OK,
+                     {e.port}});
+        break;
+    case K::ModuleRemoved:
+        events.emit({std::string(msg::TransceiverRemoved),
+                     EventSeverity::OK,
+                     {e.port}});
+        break;
+    case K::AsicFault:
+        events.emit(
+            {std::string(msg::ASICFault), EventSeverity::Critical, {e.detail}});
+        break;
     }
     pollState();
 }

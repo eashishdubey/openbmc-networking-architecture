@@ -70,10 +70,12 @@ Status FakeBackend::applyBreakout(const std::string& cage,
         return s;
     }
     // Breakout destroys the cage's logical ports; new ones start default.
-    std::erase_if(observed.ports, [&](const auto& kv) {
-        auto pk = PortKey::parse(kv.first);
-        return pk && pk->cage == cage;
-    });
+    std::erase_if(observed.ports,
+                  [&](const auto& kv)
+                  {
+                      auto pk = PortKey::parse(kv.first);
+                      return pk && pk->cage == cage;
+                  });
     observed.breakout[cage] = mode;
     return ok();
 }
@@ -165,8 +167,8 @@ Result<PortState> FakeBackend::portState(const std::string& key)
     st.oper = cfg.admin == AdminState::Up ? OperState::Up : OperState::Down;
     st.negotiatedSpeedMbps = cfg.speedMbps;
     st.operFec = cfg.fec == Fec::Auto ? Fec::RS528 : cfg.fec;
-    st.lagCollecting = observed.lagOf(key).has_value() &&
-                       st.oper == OperState::Up;
+    st.lagCollecting =
+        observed.lagOf(key).has_value() && st.oper == OperState::Up;
     return st;
 }
 
@@ -176,9 +178,12 @@ Result<CounterSnapshot> FakeBackend::counters(const std::string& key)
     base += 1000;
     CounterSnapshot s;
     s.collectedAtUs = base * 1000;
-    s.values = {{"InOctets", base * 1500}, {"InUcastPkts", base},
-                {"InErrors", 0},           {"InDiscards", 0},
-                {"OutOctets", base * 1500}, {"OutUcastPkts", base},
+    s.values = {{"InOctets", base * 1500},
+                {"InUcastPkts", base},
+                {"InErrors", 0},
+                {"InDiscards", 0},
+                {"OutOctets", base * 1500},
+                {"OutUcastPkts", base},
                 {"FCSErrors", 0}};
     return s;
 }
@@ -218,9 +223,8 @@ Result<std::vector<FdbEntry>> FakeBackend::fdb(const FdbFilter& filter,
 
 Status FakeBackend::fdbFlush(const FdbFilter& filter)
 {
-    std::erase_if(fdbEntries, [&](const FdbEntry& e) {
-        return !e.isStatic && matches(e, filter);
-    });
+    std::erase_if(fdbEntries, [&](const FdbEntry& e)
+                  { return !e.isStatic && matches(e, filter); });
     return ok();
 }
 

@@ -1,0 +1,21 @@
+description: Implemented on the switch object.
+methods:
+- name: CreateVLAN
+  parameters:
+  - name: VLANId
+    type: uint16
+  - name: Name
+    type: string
+  returns:
+  - name: Path
+    type: object_path
+  errors:
+  - xyz.openbmc_project.Network.Switch.Error.InvalidVLANId
+  - xyz.openbmc_project.Network.Switch.Error.CapacityExceeded
+  - xyz.openbmc_project.Network.Switch.Error.ValidationFailed
+  - xyz.openbmc_project.Network.Switch.Error.ProtectedObjectChange
+  - xyz.openbmc_project.Network.Switch.Error.ConfirmRequired
+  - xyz.openbmc_project.Network.Switch.Error.ConfirmPending
+  - xyz.openbmc_project.Network.Switch.Error.BackendApplyFailed
+  - xyz.openbmc_project.Network.Switch.Error.PersistFailed
+  - xyz.openbmc_project.Network.Switch.Error.InternalError

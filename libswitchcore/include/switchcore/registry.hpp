@@ -11,7 +11,8 @@ namespace switchcore::msg
 {
 
 // --- SwitchConfig registry: validation and commit results -------------------
-inline constexpr std::string_view InvalidVLANId = "SwitchConfig.1.0.InvalidVLANId";
+inline constexpr std::string_view InvalidVLANId =
+    "SwitchConfig.1.0.InvalidVLANId";
 inline constexpr std::string_view InvalidVLANRange =
     "SwitchConfig.1.0.InvalidVLANRange";
 inline constexpr std::string_view VLANNotDefined =
@@ -30,7 +31,8 @@ inline constexpr std::string_view FECIncompatible =
     "SwitchConfig.1.0.FECIncompatible";
 inline constexpr std::string_view FeatureNotSupported =
     "SwitchConfig.1.0.FeatureNotSupported";
-inline constexpr std::string_view MTUOutOfRange = "SwitchConfig.1.0.MTUOutOfRange";
+inline constexpr std::string_view MTUOutOfRange =
+    "SwitchConfig.1.0.MTUOutOfRange";
 inline constexpr std::string_view CapacityExceeded =
     "SwitchConfig.1.0.CapacityExceeded";
 inline constexpr std::string_view InvalidLAGName =
@@ -69,8 +71,10 @@ inline constexpr std::string_view SchemaVersionUnsupported =
     "SwitchConfig.1.0.SchemaVersionUnsupported";
 inline constexpr std::string_view BackendApplyFailed =
     "SwitchConfig.1.0.BackendApplyFailed";
-inline constexpr std::string_view PersistFailed = "SwitchConfig.1.0.PersistFailed";
-inline constexpr std::string_view NotSupported = "SwitchConfig.1.0.NotSupported";
+inline constexpr std::string_view PersistFailed =
+    "SwitchConfig.1.0.PersistFailed";
+inline constexpr std::string_view NotSupported =
+    "SwitchConfig.1.0.NotSupported";
 
 // --- SwitchEvents registry: log entries and Redfish events ------------------
 inline constexpr std::string_view ConfigurationCommitted =
@@ -90,7 +94,8 @@ inline constexpr std::string_view ConfigurationCorrupt =
 inline constexpr std::string_view FactoryDefaultApplied =
     "SwitchEvents.1.0.FactoryDefaultApplied";
 inline constexpr std::string_view PortLinkUp = "SwitchEvents.1.0.PortLinkUp";
-inline constexpr std::string_view PortLinkDown = "SwitchEvents.1.0.PortLinkDown";
+inline constexpr std::string_view PortLinkDown =
+    "SwitchEvents.1.0.PortLinkDown";
 inline constexpr std::string_view PortFlapDampened =
     "SwitchEvents.1.0.PortFlapDampened";
 inline constexpr std::string_view TransceiverInserted =

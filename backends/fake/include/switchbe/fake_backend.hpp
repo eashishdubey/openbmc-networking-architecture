@@ -43,15 +43,15 @@ class FakeBackend final : public switchcore::Backend
     switchcore::Status applyStp(const switchcore::StpConfig& cfg) override;
     switchcore::Result<switchcore::SwitchConfig> observedConfig() override;
     switchcore::Result<switchcore::PortState>
-        portState(const std::string& key) override;
+    portState(const std::string& key) override;
     switchcore::Result<switchcore::CounterSnapshot>
-        counters(const std::string& key) override;
+    counters(const std::string& key) override;
     switchcore::Result<std::vector<switchcore::FdbEntry>>
-        fdb(const switchcore::FdbFilter& filter, uint32_t offset,
-            uint32_t limit) override;
+    fdb(const switchcore::FdbFilter& filter, uint32_t offset,
+        uint32_t limit) override;
     switchcore::Status fdbFlush(const switchcore::FdbFilter& filter) override;
-    void subscribe(
-        std::function<void(const switchcore::BackendEvent&)> cb) override;
+    void
+    subscribe(std::function<void(const switchcore::BackendEvent&)> cb) override;
 
     // --- Test controls -------------------------------------------------------
     /// Fail the next `times` calls of `method` ("applyPort", "applyVlan", ...).

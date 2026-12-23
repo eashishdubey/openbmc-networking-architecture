@@ -51,11 +51,9 @@ SWITCHCORE_ENUM_NAMES(StpPortState, 6, {StpPortState::Disabled, "Disabled"},
                       {StpPortState::Forwarding, "Forwarding"},
                       {StpPortState::Discarding, "Discarding"});
 SWITCHCORE_ENUM_NAMES(RateUnit, 3, {RateUnit::PPS, "PPS"},
-                      {RateUnit::Kbps, "Kbps"},
-                      {RateUnit::Percent, "Percent"});
+                      {RateUnit::Kbps, "Kbps"}, {RateUnit::Percent, "Percent"});
 SWITCHCORE_ENUM_NAMES(PortType, 5, {PortType::FrontPanel, "FrontPanel"},
-                      {PortType::Internal, "Internal"},
-                      {PortType::CPU, "CPU"},
+                      {PortType::Internal, "Internal"}, {PortType::CPU, "CPU"},
                       {PortType::HostFacing, "HostFacing"},
                       {PortType::Uplink, "Uplink"});
 

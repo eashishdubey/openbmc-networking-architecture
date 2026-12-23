@@ -57,7 +57,8 @@ struct LaneMonitors
     std::vector<double> rxPowerMilliWatts;
 };
 
-// --- CMIS ----------------------------------------------------------------------
+// --- CMIS
+// ----------------------------------------------------------------------
 
 enum class CmisModuleState
 {
@@ -80,13 +81,15 @@ ModuleMonitors cmisModuleMonitors(const PageImage& page00);
 LaneMonitors cmisLaneMonitors(const PageImage& page11, unsigned lanes,
                               unsigned biasMultiplier = 1);
 
-// --- SFF-8636 --------------------------------------------------------------------
+// --- SFF-8636
+// --------------------------------------------------------------------
 
 Identity sff8636Identity(const PageImage& page00);
 ModuleMonitors sff8636ModuleMonitors(const PageImage& page00);
 LaneMonitors sff8636LaneMonitors(const PageImage& page00);
 
-// --- Units and thresholds ----------------------------------------------------------
+// --- Units and thresholds
+// ----------------------------------------------------------
 
 double milliWattsToDbm(double mw);
 

@@ -13,10 +13,11 @@ namespace switchcore
 CommitEngine::CommitEngine(Backend& backend, ConfigStore& store,
                            PlatformDescription platform, Clock& clock,
                            EventSink& events,
-                           std::chrono::seconds defaultConfirmTimeout) :
-    backend(backend), store(store), platformDesc(std::move(platform)),
-    clock(clock), events(events), defaultConfirmTimeout(defaultConfirmTimeout)
-{}
+                           std::chrono::seconds defaultConfirmTimeout)
+    : backend(backend), store(store), platformDesc(std::move(platform)),
+      clock(clock), events(events), defaultConfirmTimeout(defaultConfirmTimeout)
+{
+}
 
 Status CommitEngine::start(const SwitchConfig& factoryDefault)
 {
@@ -50,9 +51,8 @@ Status CommitEngine::start(const SwitchConfig& factoryDefault)
         {
             return s;
         }
-        events.emit({std::string(msg::FactoryDefaultApplied),
-                     EventSeverity::OK,
-                     {}});
+        events.emit(
+            {std::string(msg::FactoryDefaultApplied), EventSeverity::OK, {}});
     }
 
     Reconciler reconciler(backend, platformDesc, events);
@@ -80,10 +80,10 @@ void CommitEngine::undo(const SwitchConfig& attempted,
     if (!report.ok())
     {
         reconcileNeeded = true;
-        events.emit({std::string(msg::RollbackIncomplete),
-                     EventSeverity::Critical,
-                     {std::to_string(target.generation),
-                      report.errors.front()}});
+        events.emit(
+            {std::string(msg::RollbackIncomplete),
+             EventSeverity::Critical,
+             {std::to_string(target.generation), report.errors.front()}});
     }
 }
 
@@ -140,7 +140,7 @@ Result<CommitReceipt> CommitEngine::commit(SwitchConfig candidate,
         return std::unexpected(s.error());
     }
 
-    AuditRecord audit{request.user, request.source, "commit",
+    AuditRecord audit{request.user,          request.source,       "commit",
                       runningCfg.generation, candidate.generation, {}};
     for (const auto& op : plan)
     {
@@ -155,9 +155,8 @@ Result<CommitReceipt> CommitEngine::commit(SwitchConfig candidate,
         const auto timeout = request.confirmTimeout.count() > 0
                                  ? request.confirmTimeout
                                  : defaultConfirmTimeout;
-        pendingConfirm = PendingConfirm{runningCfg.generation,
-                                        std::move(previous),
-                                        clock.now() + timeout};
+        pendingConfirm = PendingConfirm{
+            runningCfg.generation, std::move(previous), clock.now() + timeout};
     }
 
     receipt.generation = runningCfg.generation;

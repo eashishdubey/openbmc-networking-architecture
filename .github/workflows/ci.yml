@@ -1,0 +1,87 @@
+# SPDX-License-Identifier: Apache-2.0
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: host build + unit tests (${{ matrix.mode }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [plain, asan]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q meson ninja-build g++ pkg-config \
+            nlohmann-json3-dev libssl-dev libgtest-dev libgmock-dev
+      - run: ci/run-unit.sh ${{ matrix.mode }}
+
+  dbus:
+    name: daemons against real sdbusplus + D-Bus smoke test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q meson ninja-build g++ pkg-config \
+            nlohmann-json3-dev libssl-dev libgtest-dev libgmock-dev \
+            libsystemd-dev systemd-dev libboost-dev libboost-context-dev \
+            libboost-coroutine-dev dbus python3-pip
+      - name: Cache OpenBMC libraries
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: /opt/openbmc
+          key: openbmc-deps-${{ hashFiles('ci/build-openbmc-deps.sh') }}
+      - name: Build sdbusplus, phosphor-dbus-interfaces, phosphor-logging
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: sudo PREFIX=/opt/openbmc ci/build-openbmc-deps.sh
+      - name: Build and test
+        run: |
+          sudo pip install --break-system-packages -q inflection mako pyyaml jsonschema
+          export PKG_CONFIG_PATH=/opt/openbmc/lib/x86_64-linux-gnu/pkgconfig:/opt/openbmc/share/pkgconfig
+          export LD_LIBRARY_PATH=/opt/openbmc/lib/x86_64-linux-gnu
+          export CPLUS_INCLUDE_PATH=/opt/openbmc/include
+          meson setup build -Ddbus=enabled
+          meson test -C build --print-errorlogs
+
+  netdevsim:
+    name: switchdev backend on netdevsim
+    runs-on: ubuntu-24.04
+    # GitHub runners may lack netdevsim for their kernel; this job reports
+    # rather than gates until that is confirmed.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q meson ninja-build g++ pkg-config \
+            nlohmann-json3-dev libssl-dev libgtest-dev libgmock-dev \
+            "linux-modules-extra-$(uname -r)"
+          meson setup build-plain -Ddbus=disabled
+          meson compile -C build-plain
+          sudo ci/netdevsim.sh build-plain
+
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install jsonschema pyyaml
+      - run: python3 tools/check_layering.py .
+      - run: python3 tools/check_registry.py .
+      - run: python3 tools/swcfg.py check-examples .
+      - name: clang-format
+        run: |
+          sudo apt-get install -y -q clang-format
+          git ls-files '*.cpp' '*.hpp' | xargs clang-format --dry-run --Werror

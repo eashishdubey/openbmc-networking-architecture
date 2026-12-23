@@ -1,0 +1,31 @@
+description: Pluggable module diagnostics, implemented by phosphor-transceiverd at
+  /xyz/openbmc_project/inventory/system/switch/<SwitchId>/<cage>/transceiver next
+  to Inventory.Item and Inventory.Decorator.Asset. Module temperature is a standard
+  Sensor.Value.
+properties:
+- name: Identifier
+  type: string
+  flags:
+  - readonly
+  description: SFF-8024 identifier name, e.g. QSFP-DD.
+- name: ModuleState
+  type: string
+  flags:
+  - readonly
+  description: CMIS module state, e.g. ModuleReady; Unknown for SFF-8636.
+- name: SupplyVoltage
+  type: double
+  flags:
+  - readonly
+- name: LaneTxBiasMilliAmps
+  type: array[double]
+  flags:
+  - readonly
+- name: LaneTxPowerMilliWatts
+  type: array[double]
+  flags:
+  - readonly
+- name: LaneRxPowerMilliWatts
+  type: array[double]
+  flags:
+  - readonly

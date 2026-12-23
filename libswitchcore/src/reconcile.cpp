@@ -20,9 +20,10 @@ DriftReport computeDrift(const SwitchConfig& desired,
 }
 
 Reconciler::Reconciler(Backend& backend, const PlatformDescription& platform,
-                       EventSink& events) :
-    backend(backend), platform(platform), events(events)
-{}
+                       EventSink& events)
+    : backend(backend), platform(platform), events(events)
+{
+}
 
 Status Reconciler::warmStart(const SwitchConfig& desired)
 {
@@ -45,7 +46,8 @@ Status Reconciler::warmStart(const SwitchConfig& desired)
         events.emit({std::string(msg::ConfigurationApplyFailed),
                      EventSeverity::Critical,
                      {"warm start", report.errors.front()}});
-        return fail(std::string(msg::BackendApplyFailed), report.errors.front());
+        return fail(std::string(msg::BackendApplyFailed),
+                    report.errors.front());
     }
     return ok();
 }
@@ -61,10 +63,10 @@ Result<DriftReport> Reconciler::periodic(const SwitchConfig& desired,
     auto report = computeDrift(desired, *observed, platform);
     for (const auto& obj : report.driftedObjects)
     {
-        events.emit({std::string(msg::ConfigurationDriftDetected),
-                     EventSeverity::Warning,
-                     {obj, policy == DriftPolicy::Revert ? "reverted"
-                                                         : "alert-only"}});
+        events.emit(
+            {std::string(msg::ConfigurationDriftDetected),
+             EventSeverity::Warning,
+             {obj, policy == DriftPolicy::Revert ? "reverted" : "alert-only"}});
     }
     if (policy == DriftPolicy::Revert && !report.empty())
     {

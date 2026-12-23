@@ -4,7 +4,8 @@
 //
 // cages.json (machine layer; entity-manager can generate it):
 //   { "presence": { "bus": 5, "address": 0x3c, "register": 0x10,
-//                   "cages": ["cage1", ..., "cage32"] },     // bit n = cage n+1
+//                   "cages": ["cage1", ..., "cage32"] },     // bit n = cage
+//                   n+1
 //     "cages": { "cage1": { "bus": 24 }, ... } }
 //
 // Publishes per present module, under
@@ -47,8 +48,7 @@ struct CageConfig
 
 struct Published
 {
-    std::shared_ptr<sdbusplus::asio::dbus_interface> item, asset, xcvr,
-        temp;
+    std::shared_ptr<sdbusplus::asio::dbus_interface> item, asset, xcvr, temp;
     MgmtInterface mgmt = MgmtInterface::Unknown;
 };
 
@@ -57,10 +57,10 @@ class Daemon
   public:
     Daemon(boost::asio::io_context& io,
            std::shared_ptr<sdbusplus::asio::connection> conn,
-           const nlohmann::json& cfg) :
-        io(io), conn(conn), server(conn), timer(io),
-        switchId(cfg.value("switchId", std::string("tor0"))),
-        scheduler(cageNames(cfg))
+           const nlohmann::json& cfg)
+        : io(io), conn(conn), server(conn), timer(io),
+          switchId(cfg.value("switchId", std::string("tor0"))),
+          scheduler(cageNames(cfg))
     {
         for (const auto& [name, c] : cfg.at("cages").items())
         {
@@ -95,13 +95,15 @@ class Daemon
     void arm()
     {
         timer.expires_after(std::chrono::seconds{1});
-        timer.async_wait([this](const boost::system::error_code& ec) {
-            if (!ec)
+        timer.async_wait(
+            [this](const boost::system::error_code& ec)
             {
-                cycle();
-                arm();
-            }
-        });
+                if (!ec)
+                {
+                    cycle();
+                    arm();
+                }
+            });
     }
 
     void cycle()
@@ -127,13 +129,13 @@ class Daemon
     {
         switch (task.kind)
         {
-            case TaskKind::PresenceScan:
-                return scanPresence();
-            case TaskKind::ReadIdentity:
-                return readIdentity(task.cage);
-            case TaskKind::ReadDom:
-            case TaskKind::ReadFlags:
-                return readDom(task.cage);
+        case TaskKind::PresenceScan:
+            return scanPresence();
+        case TaskKind::ReadIdentity:
+            return readIdentity(task.cage);
+        case TaskKind::ReadDom:
+        case TaskKind::ReadFlags:
+            return readDom(task.cage);
         }
         return false;
     }
@@ -201,8 +203,7 @@ class Daemon
         {
             m = cmisModuleMonitors(*page);
             it->second.xcvr->set_property(
-                "ModuleState",
-                std::string(toString(cmisModuleState(*page))));
+                "ModuleState", std::string(toString(cmisModuleState(*page))));
             if (auto p11 = readPage(dev, 0x11))
             {
                 lanes = cmisLaneMonitors(*p11, 8);
@@ -232,11 +233,11 @@ class Daemon
         p.mgmt = mgmt;
         const auto path = modulePath(cage);
 
-        p.item = server.add_interface(path,
-                                      "xyz.openbmc_project.Inventory.Item");
+        p.item =
+            server.add_interface(path, "xyz.openbmc_project.Inventory.Item");
         p.item->register_property("Present", true);
-        p.item->register_property("PrettyName",
-                                  std::string(identifierName(ident.identifier)));
+        p.item->register_property(
+            "PrettyName", std::string(identifierName(ident.identifier)));
         p.item->initialize();
 
         p.asset = server.add_interface(
@@ -253,8 +254,7 @@ class Daemon
             "Identifier", std::string(identifierName(ident.identifier)));
         p.xcvr->register_property("ModuleState", std::string("Unknown"));
         p.xcvr->register_property("SupplyVoltage", 0.0);
-        p.xcvr->register_property("LaneTxBiasMilliAmps",
-                                  std::vector<double>{});
+        p.xcvr->register_property("LaneTxBiasMilliAmps", std::vector<double>{});
         p.xcvr->register_property("LaneTxPowerMilliWatts",
                                   std::vector<double>{});
         p.xcvr->register_property("LaneRxPowerMilliWatts",
@@ -262,8 +262,7 @@ class Daemon
         p.xcvr->initialize();
 
         p.temp = server.add_interface(
-            "/xyz/openbmc_project/sensors/temperature/" + cage +
-                "_module_temp",
+            "/xyz/openbmc_project/sensors/temperature/" + cage + "_module_temp",
             "xyz.openbmc_project.Sensor.Value");
         p.temp->register_property("Value",
                                   std::numeric_limits<double>::quiet_NaN());

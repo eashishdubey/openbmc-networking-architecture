@@ -54,10 +54,10 @@ struct PendingConfirm
 class CommitEngine
 {
   public:
-    CommitEngine(Backend& backend, ConfigStore& store,
-                 PlatformDescription platform, Clock& clock, EventSink& events,
-                 std::chrono::seconds defaultConfirmTimeout =
-                     std::chrono::seconds{120});
+    CommitEngine(
+        Backend& backend, ConfigStore& store, PlatformDescription platform,
+        Clock& clock, EventSink& events,
+        std::chrono::seconds defaultConfirmTimeout = std::chrono::seconds{120});
 
     /// Load the newest valid generation (or the factory default on first
     /// boot) and warm-reconcile the backend to it.

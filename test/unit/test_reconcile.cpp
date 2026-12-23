@@ -42,8 +42,7 @@ TEST_F(Reconcile, DriftIsDetectedAndReverted)
     EXPECT_FALSE(r->empty());
     EXPECT_EQ(r->driftedObjects, std::vector<std::string>{"ports/cage1/1"});
     EXPECT_TRUE(events.saw(msg::ConfigurationDriftDetected));
-    EXPECT_EQ(backend.observedConfig()->port("cage1/1").admin,
-              AdminState::Up);
+    EXPECT_EQ(backend.observedConfig()->port("cage1/1").admin, AdminState::Up);
 }
 
 TEST_F(Reconcile, AlertOnlyLeavesHardware)

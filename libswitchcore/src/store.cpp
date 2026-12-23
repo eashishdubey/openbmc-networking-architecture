@@ -4,18 +4,17 @@
 #include "switchcore/json.hpp"
 #include "switchcore/registry.hpp"
 
-#include <fcntl.h>
-#include <openssl/crypto.h>
-#include <openssl/evp.h>
-#include <openssl/hmac.h>
-#include <unistd.h>
-
 #include <algorithm>
 #include <cerrno>
 #include <cstring>
+#include <fcntl.h>
 #include <format>
 #include <fstream>
+#include <openssl/crypto.h>
+#include <openssl/evp.h>
+#include <openssl/hmac.h>
 #include <sstream>
+#include <unistd.h>
 
 namespace switchcore
 {
@@ -24,9 +23,10 @@ namespace fs = std::filesystem;
 
 // --- HMAC --------------------------------------------------------------------
 
-HmacSha256Signer::HmacSha256Signer(std::vector<uint8_t> key) :
-    key(std::move(key))
-{}
+HmacSha256Signer::HmacSha256Signer(std::vector<uint8_t> key)
+    : key(std::move(key))
+{
+}
 
 std::string HmacSha256Signer::sign(std::string_view data) const
 {
@@ -51,7 +51,8 @@ bool HmacSha256Signer::verify(std::string_view data, std::string_view tag) const
            CRYPTO_memcmp(expected.data(), tag.data(), tag.size()) == 0;
 }
 
-// --- Memory store --------------------------------------------------------------
+// --- Memory store
+// --------------------------------------------------------------
 
 Status MemoryConfigStore::save(const SwitchConfig& cfg)
 {
@@ -89,7 +90,8 @@ std::vector<uint64_t> MemoryConfigStore::generations()
     return out;
 }
 
-// --- File store ----------------------------------------------------------------
+// --- File store
+// ----------------------------------------------------------------
 
 namespace
 {
@@ -97,12 +99,13 @@ namespace
 Status writeAtomic(const fs::path& target, std::string_view data)
 {
     const fs::path tmp = target.string() + ".tmp";
-    int fd = ::open(tmp.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
+    int fd =
+        ::open(tmp.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
     if (fd < 0)
     {
-        return fail(std::string(msg::PersistFailed),
-                    std::format("open {}: {}", tmp.string(),
-                                std::strerror(errno)));
+        return fail(
+            std::string(msg::PersistFailed),
+            std::format("open {}: {}", tmp.string(), std::strerror(errno)));
     }
     size_t written = 0;
     while (written < data.size())
@@ -154,9 +157,9 @@ std::optional<std::string> readFile(const fs::path& p)
 } // namespace
 
 FileConfigStore::FileConfigStore(fs::path dir, const Signer& signer,
-                                 size_t keep, EventSink* events) :
-    dir(std::move(dir)), signer(signer), keep(std::max<size_t>(keep, 2)),
-    events(events)
+                                 size_t keep, EventSink* events)
+    : dir(std::move(dir)), signer(signer), keep(std::max<size_t>(keep, 2)),
+      events(events)
 {
     fs::create_directories(this->dir);
 }
@@ -206,7 +209,8 @@ std::optional<SwitchConfig> FileConfigStore::loadVerified(uint64_t generation,
     const fs::path doc = pathFor(generation);
     auto data = readFile(doc);
     auto tag = readFile(doc.string() + ".sig");
-    auto corrupt = [&](std::string why) -> std::optional<SwitchConfig> {
+    auto corrupt = [&](std::string why) -> std::optional<SwitchConfig>
+    {
         if (reportCorrupt && events)
         {
             events->emit({std::string(msg::ConfigurationCorrupt),

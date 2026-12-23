@@ -59,22 +59,22 @@ std::string_view identifierName(uint8_t id)
 {
     switch (id)
     {
-        case 0x03:
-            return "SFP";
-        case 0x0C:
-            return "QSFP";
-        case 0x0D:
-            return "QSFP+";
-        case 0x11:
-            return "QSFP28";
-        case 0x18:
-            return "QSFP-DD";
-        case 0x19:
-            return "OSFP";
-        case 0x1E:
-            return "QSFP+ CMIS";
-        default:
-            return "Unknown";
+    case 0x03:
+        return "SFP";
+    case 0x0C:
+        return "QSFP";
+    case 0x0D:
+        return "QSFP+";
+    case 0x11:
+        return "QSFP28";
+    case 0x18:
+        return "QSFP-DD";
+    case 0x19:
+        return "OSFP";
+    case 0x1E:
+        return "QSFP+ CMIS";
+    default:
+        return "Unknown";
     }
 }
 
@@ -82,18 +82,18 @@ MgmtInterface interfaceFor(uint8_t id)
 {
     switch (id)
     {
-        case 0x03:
-            return MgmtInterface::Sff8472;
-        case 0x0C:
-        case 0x0D:
-        case 0x11:
-            return MgmtInterface::Sff8636;
-        case 0x18:
-        case 0x19:
-        case 0x1E:
-            return MgmtInterface::Cmis;
-        default:
-            return MgmtInterface::Unknown;
+    case 0x03:
+        return MgmtInterface::Sff8472;
+    case 0x0C:
+    case 0x0D:
+    case 0x11:
+        return MgmtInterface::Sff8636;
+    case 0x18:
+    case 0x19:
+    case 0x1E:
+        return MgmtInterface::Cmis;
+    default:
+        return MgmtInterface::Unknown;
     }
 }
 
@@ -101,18 +101,18 @@ std::string_view toString(CmisModuleState s)
 {
     switch (s)
     {
-        case CmisModuleState::LowPwr:
-            return "ModuleLowPwr";
-        case CmisModuleState::PwrUp:
-            return "ModulePwrUp";
-        case CmisModuleState::Ready:
-            return "ModuleReady";
-        case CmisModuleState::PwrDn:
-            return "ModulePwrDn";
-        case CmisModuleState::Fault:
-            return "ModuleFault";
-        case CmisModuleState::Reserved:
-            break;
+    case CmisModuleState::LowPwr:
+        return "ModuleLowPwr";
+    case CmisModuleState::PwrUp:
+        return "ModulePwrUp";
+    case CmisModuleState::Ready:
+        return "ModuleReady";
+    case CmisModuleState::PwrDn:
+        return "ModulePwrDn";
+    case CmisModuleState::Fault:
+        return "ModuleFault";
+    case CmisModuleState::Reserved:
+        break;
     }
     return "Reserved";
 }
@@ -122,18 +122,18 @@ CmisModuleState cmisModuleState(const PageImage& p)
     // Lower memory byte 3, bits 3-1.
     switch ((p[3] >> 1) & 0x7)
     {
-        case 1:
-            return CmisModuleState::LowPwr;
-        case 2:
-            return CmisModuleState::PwrUp;
-        case 3:
-            return CmisModuleState::Ready;
-        case 4:
-            return CmisModuleState::PwrDn;
-        case 5:
-            return CmisModuleState::Fault;
-        default:
-            return CmisModuleState::Reserved;
+    case 1:
+        return CmisModuleState::LowPwr;
+    case 2:
+        return CmisModuleState::PwrUp;
+    case 3:
+        return CmisModuleState::Ready;
+    case 4:
+        return CmisModuleState::PwrDn;
+    case 5:
+        return CmisModuleState::Fault;
+    default:
+        return CmisModuleState::Reserved;
     }
 }
 

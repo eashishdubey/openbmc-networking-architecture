@@ -1,0 +1,112 @@
+description: 'The switch''s desired configuration as one versioned document. Every
+  change to the switch, whether through this interface or a property write on a Port,
+  VLAN or LAG object, is committed through the same pipeline: validate, plan, apply,
+  persist, publish. Implemented by phosphor-switchd at /xyz/openbmc_project/network/switch/<SwitchId>.'
+properties:
+- name: Generation
+  type: uint64
+  flags:
+  - readonly
+  description: Generation of the running configuration. Increments on every committed
+    change, including rollbacks. Redfish exposes it as the ETag.
+- name: PendingConfirmGeneration
+  type: uint64
+  flags:
+  - readonly
+  description: Generation awaiting Confirm, or 0. If not confirmed in time the switch
+    rolls back to the previous generation.
+- name: BackendName
+  type: string
+  flags:
+  - readonly
+  description: Backend programming the switch, e.g. switchdev, swss, fake.
+methods:
+- name: Get
+  description: Return the running configuration document (switch-config.schema.json).
+  returns:
+  - name: Document
+    type: string
+- name: Validate
+  description: Validate a candidate document against the running configuration, the
+    platform and the backend's capabilities without applying anything.
+  parameters:
+  - name: Document
+    type: string
+  returns:
+  - name: Diagnostics
+    type: array[struct[string,string,string,string]]
+    description: (Level, MessageId, Path, Message). Level is Error or Warning; MessageId
+      is a SwitchConfig registry message.
+  errors:
+  - xyz.openbmc_project.Network.Switch.Error.ConfigParseError
+  - xyz.openbmc_project.Network.Switch.Error.SchemaVersionUnsupported
+- name: Apply
+  description: Commit a complete candidate document. A ConfirmSeconds greater than
+    0, or a change touching a protected object or uplink, opens a confirm window.
+  parameters:
+  - name: Document
+    type: string
+  - name: User
+    type: string
+    description: Redfish user, for the audit log.
+  - name: Source
+    type: string
+    description: e.g. redfish, ipmi, local.
+  - name: ConfirmSeconds
+    type: uint32
+  - name: Force
+    type: boolean
+    description: Required to change protected objects.
+  - name: IfMatchGeneration
+    type: uint64
+    description: 0 = no precondition; otherwise must equal Generation.
+  returns:
+  - name: Result
+    type: struct[uint64,boolean]
+    description: (new Generation, confirm pending)
+  errors:
+  - xyz.openbmc_project.Network.Switch.Error.ConfigParseError
+  - xyz.openbmc_project.Network.Switch.Error.SchemaVersionUnsupported
+  - xyz.openbmc_project.Network.Switch.Error.PreconditionFailed
+  - xyz.openbmc_project.Network.Switch.Error.ValidationFailed
+  - xyz.openbmc_project.Network.Switch.Error.ProtectedObjectChange
+  - xyz.openbmc_project.Network.Switch.Error.ConfirmRequired
+  - xyz.openbmc_project.Network.Switch.Error.ConfirmPending
+  - xyz.openbmc_project.Network.Switch.Error.BackendApplyFailed
+  - xyz.openbmc_project.Network.Switch.Error.PersistFailed
+  - xyz.openbmc_project.Network.Switch.Error.InternalError
+- name: Confirm
+  parameters:
+  - name: Generation
+    type: uint64
+  - name: User
+    type: string
+  errors:
+  - xyz.openbmc_project.Network.Switch.Error.NoPendingConfirm
+  description: Keep a pending generation.
+- name: Rollback
+  description: Commit the content of an earlier stored generation as a new generation.
+  parameters:
+  - name: Generation
+    type: uint64
+  - name: User
+    type: string
+  - name: Source
+    type: string
+  returns:
+  - name: NewGeneration
+    type: uint64
+  errors:
+  - xyz.openbmc_project.Network.Switch.Error.GenerationNotFound
+  - xyz.openbmc_project.Network.Switch.Error.ValidationFailed
+  - xyz.openbmc_project.Network.Switch.Error.ProtectedObjectChange
+  - xyz.openbmc_project.Network.Switch.Error.ConfirmRequired
+  - xyz.openbmc_project.Network.Switch.Error.ConfirmPending
+  - xyz.openbmc_project.Network.Switch.Error.BackendApplyFailed
+  - xyz.openbmc_project.Network.Switch.Error.PersistFailed
+  - xyz.openbmc_project.Network.Switch.Error.InternalError
+- name: ListGenerations
+  returns:
+  - name: Generations
+    type: array[uint64]
+  description: Stored generations, ascending.

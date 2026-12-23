@@ -4,11 +4,10 @@
 #include "switchcore/names.hpp"
 #include "switchcore/registry.hpp"
 
-#include <algorithm>
-#include <cctype>
-
 #include <nlohmann/json.hpp>
 
+#include <algorithm>
+#include <cctype>
 #include <charconv>
 #include <format>
 #include <initializer_list>
@@ -43,7 +42,8 @@ void allowOnly(const json& j, std::string_view where,
         }
         if (!known)
         {
-            throw ParseError(std::format("{}: unknown property '{}'", where, k));
+            throw ParseError(
+                std::format("{}: unknown property '{}'", where, k));
         }
     }
 }
@@ -80,12 +80,9 @@ json stormRuleToJson(const StormRule& r)
 
 json l2ToJson(const L2Config& l2)
 {
-    json j{{"mode", toString(l2.mode)},
-           {"accessVlan", l2.accessVlan},
-           {"nativeVlan", l2.nativeVlan},
-           {"allowed", json::array()},
-           {"stpEdge", l2.stpEdge},
-           {"bpduGuard", l2.bpduGuard}};
+    json j{{"mode", toString(l2.mode)},   {"accessVlan", l2.accessVlan},
+           {"nativeVlan", l2.nativeVlan}, {"allowed", json::array()},
+           {"stpEdge", l2.stpEdge},       {"bpduGuard", l2.bpduGuard}};
     for (const auto& r : l2.allowed)
     {
         j["allowed"].push_back({r.start, r.end});
@@ -291,12 +288,10 @@ std::string serialize(const SwitchConfig& cfg)
     j["lags"] = json::object();
     for (const auto& [name, l] : cfg.lags)
     {
-        j["lags"][name] = {{"mode", toString(l.mode)},
-                           {"rate", toString(l.rate)},
-                           {"admin", toString(l.admin)},
-                           {"minLinks", l.minLinks},
-                           {"members", l.members},
-                           {"l2", l2ToJson(l.l2)}};
+        j["lags"][name] = {
+            {"mode", toString(l.mode)},   {"rate", toString(l.rate)},
+            {"admin", toString(l.admin)}, {"minLinks", l.minLinks},
+            {"members", l.members},       {"l2", l2ToJson(l.l2)}};
     }
     j["stp"] = {{"protocol", toString(cfg.stp.protocol)},
                 {"bridgePriority", cfg.stp.bridgePriority},
@@ -341,10 +336,14 @@ Result<PlatformDescription> parsePlatform(std::string_view text)
             const std::string w = "cages/" + name;
             // Cage names become D-Bus path elements and Redfish Ids.
             const bool nameOk =
-                !name.empty() && std::isalpha(static_cast<unsigned char>(name[0])) &&
-                std::ranges::all_of(name, [](char ch) {
-                    return std::isalnum(static_cast<unsigned char>(ch)) != 0;
-                });
+                !name.empty() &&
+                std::isalpha(static_cast<unsigned char>(name[0])) &&
+                std::ranges::all_of(
+                    name,
+                    [](char ch) {
+                        return std::isalnum(static_cast<unsigned char>(ch)) !=
+                               0;
+                    });
             if (!nameOk)
             {
                 throw ParseError(std::format(

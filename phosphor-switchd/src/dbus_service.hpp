@@ -17,6 +17,7 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <vector>
 
 namespace switchd
 {
@@ -53,8 +54,8 @@ class DbusService
     void syncLags();
     /// Commit running+mutation as one generation; throws a D-Bus error on
     /// failure so the property write or method call fails.
-    void commitChange(
-        const std::function<void(switchcore::SwitchConfig&)>& mutate);
+    void
+    commitChange(const std::function<void(switchcore::SwitchConfig&)>& mutate);
 
     std::shared_ptr<sdbusplus::asio::connection> conn;
     sdbusplus::asio::object_server server;
@@ -68,8 +69,9 @@ class DbusService
     Iface vlanCreateIface;
     Iface lagCreateIface;
     std::map<std::string, std::map<std::string, Iface>> portIfaces;
-    std::map<uint16_t, Iface> vlanIfaces;
-    std::map<std::string, Iface> lagIfaces;
+    /// Each VLAN/LAG object: its own interface plus Object.Delete.
+    std::map<uint16_t, std::vector<Iface>> vlanIfaces;
+    std::map<std::string, std::vector<Iface>> lagIfaces;
     bool publishing = false; ///< suppresses setter re-entry during refresh
 };
 

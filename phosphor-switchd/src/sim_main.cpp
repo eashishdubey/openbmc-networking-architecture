@@ -15,10 +15,10 @@
 #include "switchcore/planner.hpp"
 #include "switchcore/validator.hpp"
 
-#include <fstream>
-#include <iostream>
 #include <cstdio>
 #include <format>
+#include <fstream>
+#include <iostream>
 #include <sstream>
 
 using namespace switchcore;
@@ -54,9 +54,9 @@ std::optional<std::string> slurp(const char* path)
 int usage()
 {
     println(stderr, "usage: switchd-sim validate|plan <platform> "
-                         "<running> <candidate>\n"
-                         "       switchd-sim commit <platform> <state-dir> "
-                         "<candidate> [--force]");
+                    "<running> <candidate>\n"
+                    "       switchd-sim commit <platform> <state-dir> "
+                    "<candidate> [--force]");
     return 2;
 }
 
@@ -65,8 +65,8 @@ void printDiagnostics(const std::vector<Diagnostic>& diags)
     for (const auto& d : diags)
     {
         println("{} {} {}: {}",
-                     d.level == Diagnostic::Level::Error ? "ERROR" : "WARN ",
-                     d.messageId, d.path, d.message);
+                d.level == Diagnostic::Level::Error ? "ERROR" : "WARN ",
+                d.messageId, d.path, d.message);
     }
 }
 
@@ -91,8 +91,8 @@ int main(int argc, char** argv)
     if (!platform || !candidate)
     {
         println(stderr, "parse error: {}",
-                     !platform ? platform.error().message
-                               : candidate.error().message);
+                !platform ? platform.error().message
+                          : candidate.error().message);
         return 2;
     }
     switchbe::FakeBackend backend;
@@ -107,8 +107,8 @@ int main(int argc, char** argv)
             println(stderr, "parse error: {}", running.error().message);
             return 2;
         }
-        auto vr = validate(*candidate, *running, *platform,
-                           backend.capabilities());
+        auto vr =
+            validate(*candidate, *running, *platform, backend.capabilities());
         printDiagnostics(vr.diagnostics);
         if (cmd == "plan" && vr.ok())
         {
@@ -120,7 +120,7 @@ int main(int argc, char** argv)
         if (vr.requiresConfirm())
         {
             println("NOTE  commit must be confirmed (touches protected "
-                         "objects or uplinks)");
+                    "objects or uplinks)");
         }
         return vr.ok() ? 0 : 1;
     }
@@ -137,17 +137,16 @@ int main(int argc, char** argv)
             return 1;
         }
         const bool force = argc > 5 && std::string_view(argv[5]) == "--force";
-        auto r = engine.commit(*candidate,
-                               {.user = "sim", .source = "cli", .force = force});
+        auto r = engine.commit(
+            *candidate, {.user = "sim", .source = "cli", .force = force});
         if (!r)
         {
-            println("FAILED {}: {}", r.error().messageId,
-                         r.error().message);
+            println("FAILED {}: {}", r.error().messageId, r.error().message);
             printDiagnostics(r.error().diagnostics);
             return 1;
         }
-        println("generation={} operations={} pendingConfirm={}",
-                     r->generation, r->operations, r->pendingConfirm);
+        println("generation={} operations={} pendingConfirm={}", r->generation,
+                r->operations, r->pendingConfirm);
         return 0;
     }
     return usage();

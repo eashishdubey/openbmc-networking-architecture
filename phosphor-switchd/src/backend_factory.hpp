@@ -19,6 +19,6 @@ namespace switchd
 {
 
 switchcore::Result<std::unique_ptr<switchcore::Backend>>
-    makeBackend(std::string_view backendJson);
+makeBackend(std::string_view backendJson);
 
 } // namespace switchd

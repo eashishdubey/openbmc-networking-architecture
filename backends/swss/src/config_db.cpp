@@ -4,7 +4,6 @@
 // src/sonic-yang-models (sonic-port, sonic-vlan, sonic-portchannel).
 // Verify field names against the SONiC release you integrate with.
 #include "switchbe/swss_backend.hpp"
-
 #include "switchcore/names.hpp"
 
 #include <algorithm>
@@ -23,13 +22,13 @@ std::string sonicFec(Fec f)
     // SONiC: "rs" (RS-FEC, Clause 91/134 chosen by speed), "fc", "none".
     switch (f)
     {
-        case Fec::RS528:
-        case Fec::RS544:
-            return "rs";
-        case Fec::None:
-            return "none";
-        case Fec::Auto:
-            break;
+    case Fec::RS528:
+    case Fec::RS544:
+        return "rs";
+    case Fec::None:
+        return "none";
+    case Fec::Auto:
+        break;
     }
     return "";
 }
@@ -42,7 +41,8 @@ std::string lagName(const std::string& name)
 
 void addMembership(ConfigDb& db, const std::string& member, const L2Config& l2)
 {
-    auto add = [&](uint16_t vid, bool untagged) {
+    auto add = [&](uint16_t vid, bool untagged)
+    {
         db[std::format("VLAN_MEMBER|Vlan{}|{}", vid, member)] = {
             {"tagging_mode", untagged ? "untagged" : "tagged"}};
     };
@@ -118,7 +118,8 @@ ConfigDb toConfigDb(const SwitchConfig& cfg, const PortNameMap& names)
         {
             if (auto it = names.find(m); it != names.end())
             {
-                db[std::format("PORTCHANNEL_MEMBER|{}|{}", pc, it->second)] = {};
+                db[std::format("PORTCHANNEL_MEMBER|{}|{}", pc, it->second)] =
+                    {};
             }
         }
         addMembership(db, pc, lag.l2);
@@ -156,8 +157,8 @@ std::vector<DbOp> diff(const ConfigDb& before, const ConfigDb& after)
     {
         sets.push_back(&entry);
     }
-    std::ranges::stable_partition(
-        sets, [](const auto* e) { return !isMemberTable(e->first); });
+    std::ranges::stable_partition(sets, [](const auto* e)
+                                  { return !isMemberTable(e->first); });
     for (const auto* entry : sets)
     {
         const auto& [key, fields] = *entry;

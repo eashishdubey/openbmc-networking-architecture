@@ -105,9 +105,8 @@ class Backend
     virtual Result<SwitchConfig> observedConfig() = 0;
     virtual Result<PortState> portState(const std::string& key) = 0;
     virtual Result<CounterSnapshot> counters(const std::string& key) = 0;
-    virtual Result<std::vector<FdbEntry>> fdb(const FdbFilter& filter,
-                                              uint32_t offset,
-                                              uint32_t limit) = 0;
+    virtual Result<std::vector<FdbEntry>>
+    fdb(const FdbFilter& filter, uint32_t offset, uint32_t limit) = 0;
     virtual Status fdbFlush(const FdbFilter& filter) = 0;
 
     /// Asynchronous events (link, module, fault). One subscriber.

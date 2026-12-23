@@ -3,7 +3,7 @@
 // phosphor-switchd: single owner of the switch model (ADR-0002).
 //
 //   phosphor-switchd --platform /usr/share/phosphor-switchd/platform.json
-//                    --factory  /usr/share/phosphor-switchd/factory-default.json
+//                    --factory /usr/share/phosphor-switchd/factory-default.json
 //                    --backend  /usr/share/phosphor-switchd/backend.json
 //                    --state-dir /var/lib/phosphor-switchd
 //                    [--hmac-key /run/switchd/config.key]
@@ -47,8 +47,8 @@ class Periodic
 {
   public:
     Periodic(boost::asio::io_context& io, std::chrono::seconds period,
-             std::function<void()> fn) :
-        timer(io), period(period), fn(std::move(fn))
+             std::function<void()> fn)
+        : timer(io), period(period), fn(std::move(fn))
     {
         arm();
     }
@@ -57,13 +57,15 @@ class Periodic
     void arm()
     {
         timer.expires_after(period);
-        timer.async_wait([this](const boost::system::error_code& ec) {
-            if (!ec)
+        timer.async_wait(
+            [this](const boost::system::error_code& ec)
             {
-                fn();
-                arm();
-            }
-        });
+                if (!ec)
+                {
+                    fn();
+                    arm();
+                }
+            });
     }
     boost::asio::steady_timer timer;
     std::chrono::seconds period;
@@ -154,31 +156,36 @@ int main(int argc, char** argv)
     conn->request_name(switchd::busName);
     switchd::DbusService service(conn, engine, store, **backend, events);
 
-    (*backend)->subscribe([&](const BackendEvent& e) {
-        // Backend threads must not touch D-Bus objects directly.
-        boost::asio::post(io, [&service, e] { service.onBackendEvent(e); });
-    });
+    (*backend)->subscribe(
+        [&](const BackendEvent& e)
+        {
+            // Backend threads must not touch D-Bus objects directly.
+            boost::asio::post(io, [&service, e] { service.onBackendEvent(e); });
+        });
 
     Reconciler reconciler(**backend, engine.platform(), events);
-    Periodic tick(io, std::chrono::seconds{1}, [&] {
-        const bool hadPending = engine.pending().has_value();
-        engine.tick();
-        if (hadPending && !engine.pending())
+    Periodic tick(
+        io, std::chrono::seconds{1},
+        [&]
         {
-            service.refresh(); // auto-rollback happened
-        }
-        if (engine.needsReconcile())
-        {
-            if (reconciler.periodic(engine.running(), DriftPolicy::Revert))
+            const bool hadPending = engine.pending().has_value();
+            engine.tick();
+            if (hadPending && !engine.pending())
             {
-                engine.clearNeedsReconcile();
+                service.refresh(); // auto-rollback happened
             }
-        }
-    });
+            if (engine.needsReconcile())
+            {
+                if (reconciler.periodic(engine.running(), DriftPolicy::Revert))
+                {
+                    engine.clearNeedsReconcile();
+                }
+            }
+        });
     Periodic poll(io, std::chrono::seconds{10}, [&] { service.pollState(); });
-    Periodic drift(io, std::chrono::seconds{60}, [&] {
-        (void)reconciler.periodic(engine.running(), DriftPolicy::Revert);
-    });
+    Periodic drift(
+        io, std::chrono::seconds{60}, [&]
+        { (void)reconciler.periodic(engine.running(), DriftPolicy::Revert); });
 
     lg2::info("phosphor-switchd ready: backend={BE} generation={GEN}", "BE",
               (*backend)->name(), "GEN", engine.running().generation);

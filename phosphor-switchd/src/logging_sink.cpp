@@ -13,9 +13,10 @@ namespace switchd
 
 LoggingEventSink::LoggingEventSink(
     std::shared_ptr<sdbusplus::asio::connection> conn,
-    std::filesystem::path auditLog) :
-    conn(std::move(conn)), auditLog(std::move(auditLog))
-{}
+    std::filesystem::path auditLog)
+    : conn(std::move(conn)), auditLog(std::move(auditLog))
+{
+}
 
 void LoggingEventSink::emit(const switchcore::Event& event)
 {
@@ -39,7 +40,8 @@ void LoggingEventSink::emit(const switchcore::Event& event)
         {"REDFISH_MESSAGE_ARGS", args},
     };
     conn->async_method_call(
-        [](const boost::system::error_code& ec) {
+        [](const boost::system::error_code& ec)
+        {
             if (ec)
             {
                 lg2::error("Logging.Create failed: {ERR}", "ERR", ec.message());

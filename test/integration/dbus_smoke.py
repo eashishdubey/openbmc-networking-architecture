@@ -9,6 +9,7 @@ platform, and drives it with busctl the way bmcweb would. No BMC, no root.
 """
 import json
 import os
+import pathlib
 import shutil
 import subprocess
 import sys
@@ -20,6 +21,8 @@ IF = SVC
 ROOT = "/xyz/openbmc_project/network/switch/tor0"
 
 daemon_bin, src = sys.argv[1], sys.argv[2]
+sys.path.insert(0, str(pathlib.Path(src) / "tools"))
+import check_dbus_contract  # noqa: E402
 ex = os.path.join(src, "examples")
 tmp = tempfile.mkdtemp(prefix="switchd-smoke-")
 bus = os.path.join(tmp, "bus")
@@ -128,6 +131,27 @@ try:
            "Confirm closes the window")
     tree = busctl("tree", SVC, "--list").stdout
     expect(f"{ROOT}/lag/po1" in tree, "LAG object published")
+
+    # Contract: what the daemon publishes is exactly what the YAML declares.
+    for path in (ROOT, f"{ROOT}/port/cage1_1", f"{ROOT}/vlan/100",
+                 f"{ROOT}/lag/po1"):
+        xml = subprocess.run(["busctl", f"--address={address}", "introspect",
+                              "--xml-interface", SVC, path],
+                             capture_output=True, text=True, check=True).stdout
+        values = {}
+        for iface, prop_name in ((f"{IF}.Port", "AdminState"),
+                                 (f"{IF}.Port", "OperState"),
+                                 (f"{IF}.Port", "ForwardingBlockedReasons"),
+                                 (f"{IF}.Port.Ethernet", "FEC"),
+                                 (f"{IF}.Port.VLAN", "Mode"),
+                                 (f"{IF}.LAG", "Mode"),
+                                 (f"{IF}.LAG", "LACPRate")):
+            if f'interface name="{iface}"' in xml:
+                values[(iface, prop_name)] = prop(path, iface, prop_name)
+        problems = check_dbus_contract.check(src, xml, values)
+        for problem in problems:
+            print("     " + problem)
+        expect(not problems, f"D-Bus contract matches YAML at {path}")
 
     r = busctl("set-property", SVC, f"{ROOT}/lag/po1", f"{IF}.LAG", "MinLinks",
                "y", "2", check=False)

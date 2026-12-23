@@ -168,9 +168,8 @@ std::string objectPath(const Op& op)
         Overloaded{
             [](const OpSetBreakout& o) { return "breakout/" + o.cage; },
             [](const OpApplyVlan& o) { return std::format("vlans/{}", o.vid); },
-            [](const OpRemoveVlan& o) {
-                return std::format("vlans/{}", o.vid);
-            },
+            [](const OpRemoveVlan& o)
+            { return std::format("vlans/{}", o.vid); },
             [](const OpApplyPort& o) { return "ports/" + o.key; },
             [](const OpApplyLag& o) { return "lags/" + o.name; },
             [](const OpRemoveLag& o) { return "lags/" + o.name; },
@@ -183,30 +182,27 @@ std::string describe(const Op& op)
 {
     return std::visit(
         Overloaded{
-            [](const OpSetBreakout& o) {
-                return std::format("set breakout {} {}", o.cage, o.mode);
-            },
-            [](const OpApplyVlan& o) {
-                return std::format("apply vlan {} name={}", o.vid, o.cfg.name);
-            },
-            [](const OpRemoveVlan& o) {
-                return std::format("remove vlan {}", o.vid);
-            },
-            [](const OpApplyPort& o) {
+            [](const OpSetBreakout& o)
+            { return std::format("set breakout {} {}", o.cage, o.mode); },
+            [](const OpApplyVlan& o)
+            { return std::format("apply vlan {} name={}", o.vid, o.cfg.name); },
+            [](const OpRemoveVlan& o)
+            { return std::format("remove vlan {}", o.vid); },
+            [](const OpApplyPort& o)
+            {
                 return std::format("apply port {} admin={} mode={}", o.key,
                                    toString(o.cfg.admin),
                                    toString(o.cfg.l2.mode));
             },
-            [](const OpApplyLag& o) {
+            [](const OpApplyLag& o)
+            {
                 return std::format("apply lag {} members={}", o.name,
                                    o.cfg.members.size());
             },
-            [](const OpRemoveLag& o) {
-                return std::format("remove lag {}", o.name);
-            },
-            [](const OpApplyStp& o) {
-                return std::format("apply stp {}", toString(o.cfg.protocol));
-            },
+            [](const OpRemoveLag& o)
+            { return std::format("remove lag {}", o.name); },
+            [](const OpApplyStp& o)
+            { return std::format("apply stp {}", toString(o.cfg.protocol)); },
         },
         op);
 }
@@ -218,19 +214,16 @@ ExecutionReport execute(const Plan& plan, Backend& backend, ExecMode mode)
     {
         Status s = std::visit(
             Overloaded{
-                [&](const OpSetBreakout& o) {
-                    return backend.applyBreakout(o.cage, o.mode);
-                },
-                [&](const OpApplyVlan& o) {
-                    return backend.applyVlan(o.vid, o.cfg);
-                },
-                [&](const OpRemoveVlan& o) { return backend.removeVlan(o.vid); },
-                [&](const OpApplyPort& o) {
-                    return backend.applyPort(o.key, o.cfg);
-                },
-                [&](const OpApplyLag& o) {
-                    return backend.applyLag(o.name, o.cfg);
-                },
+                [&](const OpSetBreakout& o)
+                { return backend.applyBreakout(o.cage, o.mode); },
+                [&](const OpApplyVlan& o)
+                { return backend.applyVlan(o.vid, o.cfg); },
+                [&](const OpRemoveVlan& o)
+                { return backend.removeVlan(o.vid); },
+                [&](const OpApplyPort& o)
+                { return backend.applyPort(o.key, o.cfg); },
+                [&](const OpApplyLag& o)
+                { return backend.applyLag(o.name, o.cfg); },
                 [&](const OpRemoveLag& o) { return backend.removeLag(o.name); },
                 [&](const OpApplyStp& o) { return backend.applyStp(o.cfg); },
             },

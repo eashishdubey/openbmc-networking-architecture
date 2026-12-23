@@ -1,0 +1,11 @@
+description: Port statistics. A method rather than properties so polling does not
+  flood PropertiesChanged.
+methods:
+- name: Get
+  returns:
+  - name: Counters
+    type: dict[string,uint64]
+    description: Free-running counters, e.g. InOctets, OutOctets, InErrors, FECCorrected,
+      FECUncorrectable.
+  errors:
+  - xyz.openbmc_project.Network.Switch.Error.NotSupported

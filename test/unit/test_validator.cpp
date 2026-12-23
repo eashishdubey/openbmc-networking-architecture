@@ -25,9 +25,8 @@ class Validator : public ::testing::Test
     }
     static bool has(const ValidationResult& r, std::string_view id)
     {
-        return std::ranges::any_of(r.diagnostics, [&](const Diagnostic& d) {
-            return d.messageId == id;
-        });
+        return std::ranges::any_of(r.diagnostics, [&](const Diagnostic& d)
+                                   { return d.messageId == id; });
     }
 };
 

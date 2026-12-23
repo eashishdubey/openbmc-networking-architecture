@@ -13,15 +13,16 @@ namespace
 Status notYet(const std::string& what)
 {
     return fail(std::string(msg::NotSupported),
-                "swss backend: " + what + " reads STATE_DB/COUNTERS_DB; "
-                                          "not implemented");
+                "swss backend: " + what +
+                    " reads STATE_DB/COUNTERS_DB; "
+                    "not implemented");
 }
 } // namespace
 
-SwssBackend::SwssBackend(std::unique_ptr<RedisClient> redis,
-                         PortNameMap names) :
-    redis(std::move(redis)), names(std::move(names))
-{}
+SwssBackend::SwssBackend(std::unique_ptr<RedisClient> redis, PortNameMap names)
+    : redis(std::move(redis)), names(std::move(names))
+{
+}
 
 Capabilities SwssBackend::capabilities() const
 {

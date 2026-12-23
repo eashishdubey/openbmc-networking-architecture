@@ -83,3 +83,27 @@ if have_dbus and dbus_daemon.found() and busctl.found()
         timeout: 60,
     )
 endif
+
+sdbuspp = find_program('sdbus++', required: false)
+if sdbuspp.found()
+    test(
+        'yaml-sdbus++',
+        find_program('bash'),
+        args: [files('../tools/check_yaml.sh'), meson.project_source_root()],
+        suite: 'lint',
+    )
+endif
+if run_command(python3, '-c', 'import jsonschema', check: false).returncode() == 0
+    test(
+        'schemas-vs-parser',
+        python3,
+        args: [
+            files('../tools/swcfg.py'),
+            'check-examples',
+            meson.project_source_root(),
+            '--sim',
+            switchd_sim,
+        ],
+        suite: 'lint',
+    )
+endif

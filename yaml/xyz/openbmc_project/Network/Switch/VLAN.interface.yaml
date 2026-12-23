@@ -1,0 +1,25 @@
+description: A VLAN defined on the switch, at .../vlan/<VLANId>. Also implements
+  xyz.openbmc_project.Object.Delete.
+properties:
+- name: VLANId
+  type: uint16
+  flags:
+  - readonly
+- name: Name
+  type: string
+  errors: &id001
+  - xyz.openbmc_project.Network.Switch.Error.ValidationFailed
+  - xyz.openbmc_project.Network.Switch.Error.ProtectedObjectChange
+  - xyz.openbmc_project.Network.Switch.Error.ConfirmRequired
+  - xyz.openbmc_project.Network.Switch.Error.ConfirmPending
+  - xyz.openbmc_project.Network.Switch.Error.BackendApplyFailed
+  - xyz.openbmc_project.Network.Switch.Error.PersistFailed
+  - xyz.openbmc_project.Network.Switch.Error.InternalError
+- name: MACLearning
+  type: boolean
+  errors: *id001
+- name: Members
+  type: array[object_path]
+  flags:
+  - readonly
+  description: Ports carrying this VLAN (derived).

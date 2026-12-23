@@ -55,8 +55,8 @@ class Conformance : public ::testing::TestWithParam<BackendCase>
     /// Apply `cfg` from empty and check the backend converged.
     void converge(const SwitchConfig& from, const SwitchConfig& to)
     {
-        auto rep = execute(makePlan(from, to, platform), *be,
-                           ExecMode::StopOnError);
+        auto rep =
+            execute(makePlan(from, to, platform), *be, ExecMode::StopOnError);
         ASSERT_TRUE(rep.ok()) << rep.errors.front();
         auto obs = be->observedConfig();
         ASSERT_TRUE(obs) << obs.error().message;
@@ -199,7 +199,8 @@ std::vector<BackendCase> cases()
         {"fake", [] { return std::make_unique<switchbe::FakeBackend>(); },
          true},
         {"swss",
-         [] {
+         []
+         {
              return std::make_unique<switchbe::swss::SwssBackend>(
                  std::make_unique<switchbe::swss::MemoryRedis>(),
                  switchbe::swss::PortNameMap{{"cage1/1", "Ethernet0"},
@@ -211,7 +212,8 @@ std::vector<BackendCase> cases()
     };
 #ifdef HAVE_SWITCHDEV
     v.push_back({"switchdev",
-                 [] {
+                 []
+                 {
                      switchbe::SwitchdevOptions o;
                      o.bridge = "br-conf";
                      o.netdevs = {{"cage1/1", "eni0np1"},

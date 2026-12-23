@@ -1,0 +1,30 @@
+description: VLAN membership of a Port. The port side is authoritative; VLAN.Members
+  is a derived view.
+properties:
+- name: Mode
+  type: enum[self.Mode]
+  errors: &id001
+  - xyz.openbmc_project.Network.Switch.Error.ValidationFailed
+  - xyz.openbmc_project.Network.Switch.Error.ProtectedObjectChange
+  - xyz.openbmc_project.Network.Switch.Error.ConfirmRequired
+  - xyz.openbmc_project.Network.Switch.Error.ConfirmPending
+  - xyz.openbmc_project.Network.Switch.Error.BackendApplyFailed
+  - xyz.openbmc_project.Network.Switch.Error.PersistFailed
+  - xyz.openbmc_project.Network.Switch.Error.InternalError
+- name: AccessVLAN
+  type: uint16
+  description: Access mode only; 0 = none.
+  errors: *id001
+- name: NativeVLAN
+  type: uint16
+  description: Trunk mode untagged VLAN; 0 = none.
+  errors: *id001
+- name: AllowedVLANs
+  type: array[struct[uint16,uint16]]
+  description: Trunk mode tagged VLAN ranges, inclusive.
+  errors: *id001
+enumerations:
+- name: Mode
+  values:
+  - name: Access
+  - name: Trunk

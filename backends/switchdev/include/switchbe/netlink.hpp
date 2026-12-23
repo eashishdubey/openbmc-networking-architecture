@@ -77,10 +77,10 @@ switchcore::Status createBridge(Socket& s, const std::string& name,
 switchcore::Status setBridgeStp(Socket& s, int bridgeIfindex, bool enabled);
 /// bridge vlan add/del dev <ifindex> vid <start>[-<end>] [pvid] [untagged]
 switchcore::Status bridgeVlan(Socket& s, int ifindex, uint16_t start,
-                              uint16_t end, bool pvid, bool untagged,
-                              bool add, bool self = false);
-switchcore::Status createBond(Socket& s, const std::string& name,
-                              bool lacp, bool fastRate, uint32_t minLinks);
+                              uint16_t end, bool pvid, bool untagged, bool add,
+                              bool self = false);
+switchcore::Status createBond(Socket& s, const std::string& name, bool lacp,
+                              bool fastRate, uint32_t minLinks);
 switchcore::Status deleteLink(Socket& s, int ifindex);
 
 } // namespace switchbe::nl

@@ -1,0 +1,99 @@
+- name: InvalidVLANId
+  description: SwitchConfig.1.0.InvalidVLANId; the D-Bus error description carries
+    the message text.
+- name: InvalidVLANRange
+  description: SwitchConfig.1.0.InvalidVLANRange; the D-Bus error description carries
+    the message text.
+- name: VLANNotDefined
+  description: SwitchConfig.1.0.VLANNotDefined; the D-Bus error description carries
+    the message text.
+- name: PropertyNotValidForMode
+  description: SwitchConfig.1.0.PropertyNotValidForMode; the D-Bus error description
+    carries the message text.
+- name: UnknownPort
+  description: SwitchConfig.1.0.UnknownPort; the D-Bus error description carries
+    the message text.
+- name: UnknownCage
+  description: SwitchConfig.1.0.UnknownCage; the D-Bus error description carries
+    the message text.
+- name: BreakoutModeNotSupported
+  description: SwitchConfig.1.0.BreakoutModeNotSupported; the D-Bus error description
+    carries the message text.
+- name: BreakoutRecreatesPorts
+  description: SwitchConfig.1.0.BreakoutRecreatesPorts; the D-Bus error description
+    carries the message text.
+- name: SpeedNotSupported
+  description: SwitchConfig.1.0.SpeedNotSupported; the D-Bus error description carries
+    the message text.
+- name: FECIncompatible
+  description: SwitchConfig.1.0.FECIncompatible; the D-Bus error description carries
+    the message text.
+- name: FeatureNotSupported
+  description: SwitchConfig.1.0.FeatureNotSupported; the D-Bus error description
+    carries the message text.
+- name: MTUOutOfRange
+  description: SwitchConfig.1.0.MTUOutOfRange; the D-Bus error description carries
+    the message text.
+- name: CapacityExceeded
+  description: SwitchConfig.1.0.CapacityExceeded; the D-Bus error description carries
+    the message text.
+- name: InvalidLAGName
+  description: SwitchConfig.1.0.InvalidLAGName; the D-Bus error description carries
+    the message text.
+- name: LAGMemberConflict
+  description: SwitchConfig.1.0.LAGMemberConflict; the D-Bus error description carries
+    the message text.
+- name: LAGMemberHasL2Config
+  description: SwitchConfig.1.0.LAGMemberHasL2Config; the D-Bus error description
+    carries the message text.
+- name: LAGMemberSpeedMismatch
+  description: SwitchConfig.1.0.LAGMemberSpeedMismatch; the D-Bus error description
+    carries the message text.
+- name: LAGMinLinksInvalid
+  description: SwitchConfig.1.0.LAGMinLinksInvalid; the D-Bus error description carries
+    the message text.
+- name: StormRateInvalid
+  description: SwitchConfig.1.0.StormRateInvalid; the D-Bus error description carries
+    the message text.
+- name: ProtectedObjectChange
+  description: SwitchConfig.1.0.ProtectedObjectChange; the D-Bus error description
+    carries the message text.
+- name: ManagementVLANRemoval
+  description: SwitchConfig.1.0.ManagementVLANRemoval; the D-Bus error description
+    carries the message text.
+- name: ValidationFailed
+  description: SwitchConfig.1.0.ValidationFailed; the D-Bus error description carries
+    the message text.
+- name: ConfirmRequired
+  description: SwitchConfig.1.0.ConfirmRequired; the D-Bus error description carries
+    the message text.
+- name: InternalError
+  description: SwitchConfig.1.0.InternalError; the D-Bus error description carries
+    the message text.
+- name: ConfirmPending
+  description: SwitchConfig.1.0.ConfirmPending; the D-Bus error description carries
+    the message text.
+- name: NoPendingConfirm
+  description: SwitchConfig.1.0.NoPendingConfirm; the D-Bus error description carries
+    the message text.
+- name: PreconditionFailed
+  description: SwitchConfig.1.0.PreconditionFailed; the D-Bus error description carries
+    the message text.
+- name: GenerationNotFound
+  description: SwitchConfig.1.0.GenerationNotFound; the D-Bus error description carries
+    the message text.
+- name: ConfigParseError
+  description: SwitchConfig.1.0.ConfigParseError; the D-Bus error description carries
+    the message text.
+- name: SchemaVersionUnsupported
+  description: SwitchConfig.1.0.SchemaVersionUnsupported; the D-Bus error description
+    carries the message text.
+- name: BackendApplyFailed
+  description: SwitchConfig.1.0.BackendApplyFailed; the D-Bus error description carries
+    the message text.
+- name: PersistFailed
+  description: SwitchConfig.1.0.PersistFailed; the D-Bus error description carries
+    the message text.
+- name: NotSupported
+  description: SwitchConfig.1.0.NotSupported; the D-Bus error description carries
+    the message text.

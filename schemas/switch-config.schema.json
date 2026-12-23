@@ -1,0 +1,297 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/eashishdubey/openbmc-networking-architecture/schemas/switch-config.schema.json",
+  "title": "Switch configuration document (schemaVersion 1)",
+  "description": "The whole desired configuration of one switch: the unit of validation, commit, persistence and rollback (ADR-0004). Structural rules only; semantic rules (VLAN references, capabilities, protected objects) are enforced by libswitchcore's validator.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "generation": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Assigned by the BMC; ignored on input."
+    },
+    "breakout": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/cageName"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]*x[1-9][0-9]*G$"
+      }
+    },
+    "ports": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Za-z][A-Za-z0-9]*/[1-9][0-9]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/port"
+      }
+    },
+    "vlans": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[0-9]+$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "learning": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      }
+    },
+    "lags": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^po[1-9][0-9]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/lag"
+      }
+    },
+    "stp": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "protocol": {
+          "enum": [
+            "None",
+            "STP",
+            "RSTP",
+            "MSTP"
+          ],
+          "default": "RSTP"
+        },
+        "bridgePriority": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 61440,
+          "multipleOf": 4096,
+          "default": 32768
+        },
+        "helloTime": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10,
+          "default": 2
+        },
+        "forwardDelay": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 30,
+          "default": 15
+        },
+        "maxAge": {
+          "type": "integer",
+          "minimum": 6,
+          "maximum": 40,
+          "default": 20
+        }
+      }
+    }
+  },
+  "$defs": {
+    "cageName": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9]*$"
+    },
+    "vid": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4094
+    },
+    "vidOrZero": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4094,
+      "description": "0 = unset"
+    },
+    "stormRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rate"
+      ],
+      "properties": {
+        "unit": {
+          "enum": [
+            "PPS",
+            "Kbps",
+            "Percent"
+          ],
+          "default": "PPS"
+        },
+        "rate": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "l2": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "Access",
+            "Trunk"
+          ],
+          "default": "Access"
+        },
+        "accessVlan": {
+          "$ref": "#/$defs/vidOrZero"
+        },
+        "nativeVlan": {
+          "$ref": "#/$defs/vidOrZero"
+        },
+        "allowed": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "$ref": "#/$defs/vid"
+              },
+              {
+                "$ref": "#/$defs/vid"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "description": "Tagged VLAN ranges [start, end], inclusive. Every VLAN in a range must be defined."
+        },
+        "stpEdge": {
+          "type": "boolean",
+          "default": false
+        },
+        "bpduGuard": {
+          "type": "boolean",
+          "default": false
+        },
+        "storm": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "broadcast": {
+              "$ref": "#/$defs/stormRule"
+            },
+            "unknownUnicast": {
+              "$ref": "#/$defs/stormRule"
+            },
+            "multicast": {
+              "$ref": "#/$defs/stormRule"
+            }
+          }
+        }
+      }
+    },
+    "port": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "admin": {
+          "enum": [
+            "Up",
+            "Down"
+          ],
+          "default": "Down"
+        },
+        "speedMbps": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "0 = the breakout mode's speed"
+        },
+        "fec": {
+          "enum": [
+            "Auto",
+            "None",
+            "RS528",
+            "RS544"
+          ],
+          "default": "Auto"
+        },
+        "autoneg": {
+          "type": "boolean",
+          "default": false
+        },
+        "mtu": {
+          "type": "integer",
+          "minimum": 68,
+          "maximum": 65535,
+          "default": 9100
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "l2": {
+          "$ref": "#/$defs/l2"
+        }
+      }
+    },
+    "lag": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "Static",
+            "LACP"
+          ],
+          "default": "LACP"
+        },
+        "rate": {
+          "enum": [
+            "Slow",
+            "Fast"
+          ],
+          "default": "Slow"
+        },
+        "admin": {
+          "enum": [
+            "Up",
+            "Down"
+          ],
+          "default": "Up"
+        },
+        "minLinks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 255,
+          "default": 1
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9]*/[1-9][0-9]*$"
+          },
+          "uniqueItems": true
+        },
+        "l2": {
+          "$ref": "#/$defs/l2"
+        }
+      }
+    }
+  }
+}

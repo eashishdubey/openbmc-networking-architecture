@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "transceiver/i2c.hpp"
 
+#include <algorithm>
 #include <fcntl.h>
+#include <format>
 #include <linux/i2c-dev.h>
 #include <linux/i2c.h>
 #include <sys/ioctl.h>
 #include <unistd.h>
-
-#include <algorithm>
-#include <format>
 
 namespace transceiver
 {

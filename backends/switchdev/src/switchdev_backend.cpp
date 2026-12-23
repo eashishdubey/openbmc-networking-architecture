@@ -3,10 +3,9 @@
 
 #include "switchcore/registry.hpp"
 
-#include <net/if.h>
-
 #include <format>
 #include <fstream>
+#include <net/if.h>
 #include <set>
 
 namespace switchbe
@@ -51,9 +50,10 @@ std::map<uint16_t, bool> membership(const L2Config& l2)
 
 } // namespace
 
-SwitchdevBackend::SwitchdevBackend(SwitchdevOptions options) :
-    options(std::move(options)), sock(std::make_unique<nl::Socket>())
-{}
+SwitchdevBackend::SwitchdevBackend(SwitchdevOptions options)
+    : options(std::move(options)), sock(std::make_unique<nl::Socket>())
+{
+}
 
 SwitchdevBackend::~SwitchdevBackend() = default;
 
@@ -95,8 +95,8 @@ Result<int> SwitchdevBackend::ifindexOf(const std::string& netdev) const
 }
 
 std::optional<std::string>
-    SwitchdevBackend::readSysfs(const std::string& netdev,
-                                const std::string& attr) const
+SwitchdevBackend::readSysfs(const std::string& netdev,
+                            const std::string& attr) const
 {
     std::ifstream in(options.sysfsNet / netdev / attr);
     std::string value;
@@ -198,8 +198,8 @@ Status SwitchdevBackend::applyL2(const std::string& netdev,
     {
         if (!after.contains(vid))
         {
-            if (auto s = nl::bridgeVlan(*sock, *idx, vid, vid, false, false,
-                                        false);
+            if (auto s =
+                    nl::bridgeVlan(*sock, *idx, vid, vid, false, false, false);
                 !s)
             {
                 return s;
@@ -213,8 +213,8 @@ Status SwitchdevBackend::applyL2(const std::string& netdev,
         {
             continue;
         }
-        if (auto s = nl::bridgeVlan(*sock, *idx, vid, vid, untagged, untagged,
-                                    true);
+        if (auto s =
+                nl::bridgeVlan(*sock, *idx, vid, vid, untagged, untagged, true);
             !s)
         {
             return s;
@@ -228,7 +228,8 @@ Status SwitchdevBackend::applyL2(const std::string& netdev,
     return ok();
 }
 
-Status SwitchdevBackend::applyPort(const std::string& key, const PortConfig& cfg)
+Status SwitchdevBackend::applyPort(const std::string& key,
+                                   const PortConfig& cfg)
 {
     if (cfg.speedMbps != 0 || cfg.fec != Fec::Auto || cfg.autoneg)
     {
@@ -264,9 +265,9 @@ Status SwitchdevBackend::applyLag(const std::string& name, const LagConfig& cfg)
 {
     // Bonds cannot change mode with members attached; recreate on change.
     auto existing = appliedLags.find(name);
-    const bool recreate = existing != appliedLags.end() &&
-                          (existing->second.mode != cfg.mode ||
-                           existing->second.rate != cfg.rate);
+    const bool recreate =
+        existing != appliedLags.end() && (existing->second.mode != cfg.mode ||
+                                          existing->second.rate != cfg.rate);
     if (recreate)
     {
         if (auto s = removeLag(name); !s)
@@ -406,8 +407,9 @@ Result<SwitchConfig> SwitchdevBackend::observedConfig()
             continue;
         }
         PortConfig pc = shadow.port(key);
-        pc.admin = (std::stoul(*flags, nullptr, 16) & IFF_UP) ? AdminState::Up
-                                                               : AdminState::Down;
+        pc.admin = (std::stoul(*flags, nullptr, 16) & IFF_UP)
+                       ? AdminState::Up
+                       : AdminState::Down;
         pc.mtu = static_cast<uint16_t>(std::stoul(*mtu));
         if (pc == PortConfig{})
         {
@@ -435,8 +437,8 @@ Result<PortState> SwitchdevBackend::portState(const std::string& key)
         st.oper = OperState::NotPresent;
         return st;
     }
-    st.oper = *oper == "up"            ? OperState::Up
-              : *oper == "testing"     ? OperState::Testing
+    st.oper = *oper == "up"               ? OperState::Up
+              : *oper == "testing"        ? OperState::Testing
               : *oper == "lowerlayerdown" ? OperState::LowerLayerDown
                                           : OperState::Down;
     if (auto speed = readSysfs(*dev, "speed"))
@@ -447,7 +449,8 @@ Result<PortState> SwitchdevBackend::portState(const std::string& key)
             st.negotiatedSpeedMbps = s > 0 ? static_cast<uint32_t>(s) : 0;
         }
         catch (const std::exception&)
-        {}
+        {
+        }
     }
     // Bonding exposes per-slave LACP state under bonding_slave/.
     if (auto ad = readSysfs(*dev, "bonding_slave/ad_actor_oper_port_state"))

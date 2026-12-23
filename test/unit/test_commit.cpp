@@ -43,7 +43,8 @@ TEST_F(Commit, StartPersistsFactoryDefault)
 
 TEST_F(Commit, CommitAdvancesGenerationAndAudits)
 {
-    auto r = engine.commit(withVlan(10), {.user = "alice", .source = "redfish"});
+    auto r =
+        engine.commit(withVlan(10), {.user = "alice", .source = "redfish"});
     ASSERT_TRUE(r) << r.error().message;
     EXPECT_EQ(r->generation, 2u);
     EXPECT_FALSE(r->pendingConfirm);

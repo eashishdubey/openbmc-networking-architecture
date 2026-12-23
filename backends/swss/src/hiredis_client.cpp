@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "switchbe/swss_backend.hpp"
-
 #include "switchcore/registry.hpp"
 
 #ifdef HAVE_HIREDIS
@@ -20,8 +19,8 @@ namespace
 class HiredisClient final : public RedisClient
 {
   public:
-    HiredisClient(const std::string& host, int port, int db) :
-        ctx(redisConnect(host.c_str(), port))
+    HiredisClient(const std::string& host, int port, int db)
+        : ctx(redisConnect(host.c_str(), port))
     {
         if (ctx && !ctx->err)
         {
@@ -55,8 +54,8 @@ class HiredisClient final : public RedisClient
             if (op.fields.empty())
             {
                 // SONiC uses "NULL":"NULL" for field-less member entries.
-                freeReplyObject(redisCommand(ctx, "HSET %s NULL NULL",
-                                             op.key.c_str()));
+                freeReplyObject(
+                    redisCommand(ctx, "HSET %s NULL NULL", op.key.c_str()));
                 continue;
             }
             for (const auto& [f, v] : op.fields)
@@ -66,8 +65,7 @@ class HiredisClient final : public RedisClient
                                              v.c_str()));
             }
         }
-        auto* reply =
-            static_cast<redisReply*>(redisCommand(ctx, "EXEC"));
+        auto* reply = static_cast<redisReply*>(redisCommand(ctx, "EXEC"));
         const bool good = reply && reply->type == REDIS_REPLY_ARRAY;
         freeReplyObject(reply);
         if (!good)

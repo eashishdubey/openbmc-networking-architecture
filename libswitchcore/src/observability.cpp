@@ -7,7 +7,8 @@
 namespace switchcore
 {
 
-// --- Flap dampening -------------------------------------------------------------
+// --- Flap dampening
+// -------------------------------------------------------------
 
 DampDecision FlapDampener::onTransition(const std::string& port, TimePoint now)
 {
@@ -17,7 +18,8 @@ DampDecision FlapDampener::onTransition(const std::string& port, TimePoint now)
         h.suppressed = false;
         h.transitions.clear();
     }
-    while (!h.transitions.empty() && now - h.transitions.front() > policy.window)
+    while (!h.transitions.empty() &&
+           now - h.transitions.front() > policy.window)
     {
         h.transitions.pop_front();
     }
@@ -45,7 +47,8 @@ bool FlapDampener::dampened(const std::string& port, TimePoint now) const
            now < it->second.suppressedUntil;
 }
 
-// --- Health ----------------------------------------------------------------------
+// --- Health
+// ----------------------------------------------------------------------
 
 Health worst(Health a, Health b)
 {
@@ -101,7 +104,8 @@ Health lagHealth(const LagHealthInput& in)
     return Health::OK;
 }
 
-// --- Counters ----------------------------------------------------------------------
+// --- Counters
+// ----------------------------------------------------------------------
 
 uint64_t counterDelta(uint64_t previous, uint64_t current, unsigned widthBits)
 {
@@ -118,17 +122,15 @@ uint64_t counterDelta(uint64_t previous, uint64_t current, unsigned widthBits)
 }
 
 std::map<std::string, double>
-    CounterTracker::update(const std::string& port,
-                           const CounterSnapshot& snapshot)
+CounterTracker::update(const std::string& port, const CounterSnapshot& snapshot)
 {
     std::map<std::string, double> rates;
     auto it = last.find(port);
     if (it != last.end() && snapshot.collectedAtUs > it->second.collectedAtUs)
     {
-        const double seconds =
-            static_cast<double>(snapshot.collectedAtUs -
-                                it->second.collectedAtUs) /
-            1e6;
+        const double seconds = static_cast<double>(snapshot.collectedAtUs -
+                                                   it->second.collectedAtUs) /
+                               1e6;
         for (const auto& [name, value] : snapshot.values)
         {
             auto prev = it->second.values.find(name);
@@ -149,26 +151,27 @@ void CounterTracker::clear(const std::string& port)
     last.erase(port);
 }
 
-// --- Forwarding explanation -------------------------------------------------------
+// --- Forwarding explanation
+// -------------------------------------------------------
 
 std::string_view toString(BlockedReason r)
 {
     switch (r)
     {
-        case BlockedReason::AdminDown:
-            return "AdminDown";
-        case BlockedReason::ModuleAbsent:
-            return "ModuleAbsent";
-        case BlockedReason::LinkDown:
-            return "LinkDown";
-        case BlockedReason::BpduGuard:
-            return "BPDUGuard";
-        case BlockedReason::StpDiscarding:
-            return "STPDiscarding";
-        case BlockedReason::LagNotCollecting:
-            return "LAGNotCollecting";
-        case BlockedReason::StormControl:
-            return "StormControl";
+    case BlockedReason::AdminDown:
+        return "AdminDown";
+    case BlockedReason::ModuleAbsent:
+        return "ModuleAbsent";
+    case BlockedReason::LinkDown:
+        return "LinkDown";
+    case BlockedReason::BpduGuard:
+        return "BPDUGuard";
+    case BlockedReason::StpDiscarding:
+        return "STPDiscarding";
+    case BlockedReason::LagNotCollecting:
+        return "LAGNotCollecting";
+    case BlockedReason::StormControl:
+        return "StormControl";
     }
     return "Unknown";
 }

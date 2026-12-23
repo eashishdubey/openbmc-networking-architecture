@@ -22,10 +22,12 @@ The ASIC keeps forwarding when the BMC restarts.
 | `libtransceiver/` | CMIS / SFF-8636 parsing, I2C poll scheduler with isolation | std |
 | `phosphor-switchd/` | Owner daemon (D-Bus, phosphor-logging) and `switchd-sim` host CLI | all of the above + sdbusplus |
 | `phosphor-transceiverd/` | Optics daemon: presence, inventory, DOM, temperature sensors | libtransceiver + sdbusplus |
-| `schemas/registries/` | Redfish message registries `SwitchConfig` and `SwitchEvents` | — |
+| `yaml/` | D-Bus interfaces in phosphor-dbus-interfaces format (sdbus++-valid, contract-checked against the running daemon) | — |
+| `schemas/` | JSON Schemas for the config document and platform description; Redfish message registries | — |
 | `examples/` | Platform description, factory default, tenant config, backend configs | — |
 | `test/` | gtest unit tests, parameterized backend conformance suite | gtest |
-| `tools/` | `check_registry.py`, `check_layering.py` (run as meson tests) | python3 |
+| `tools/` | `swcfg.py` (validate, diff), contract, registry, layering and YAML checkers, all run as meson tests | python3 |
+| `ci/`, `.github/` | Pinned OpenBMC dependency build, unit/ASan/D-Bus/netdevsim/lint jobs | — |
 
 The layering is enforced, not just intended. The core and the backends never
 include D-Bus, phosphor-logging or boost headers, and one backend never
@@ -65,7 +67,9 @@ Toolchain floor: GCC 13 (OpenBMC scarthgap), so no `<print>`.
 | switchdev backend | Built. **Not run**: the conformance suite skips it unless `SWITCHD_NETDEVSIM=1` and running as root |
 | phosphor-switchd | Compiles against sdbusplus, phosphor-logging and phosphor-dbus-interfaces built from source; `test/integration/dbus_smoke.py` drives the running daemon on a private bus (21 checks: writes, validation errors as D-Bus error names, confirm and auto-rollback, restart persistence) |
 | phosphor-transceiverd | Compiles and links. **Not run**: needs real I2C and a presence CPLD |
-| PDI YAML, bmcweb Redfish handlers, Yocto layer, ADRs, CI | **Not written yet** |
+| D-Bus YAML | sdbus++ generates every file; `dbus_smoke.py` checks the live daemon's introspection against it (names, signatures, writability, enum values) |
+| JSON Schemas | Agree with the C++ parser in both directions (`swcfg.py check-examples --sim`) |
+| bmcweb Redfish handlers, Yocto layer, ADRs | **Not written yet** |
 
 ## Design rules (short form)
 

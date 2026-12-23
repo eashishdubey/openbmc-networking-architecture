@@ -7,8 +7,8 @@ namespace transceiver
 {
 
 PollScheduler::PollScheduler(std::vector<std::string> cages,
-                             SchedulerPolicy policy) :
-    policy(policy)
+                             SchedulerPolicy policy)
+    : policy(policy)
 {
     for (auto& c : cages)
     {
@@ -47,18 +47,18 @@ void PollScheduler::reportResult(const std::string& cage, TaskKind kind,
     s.consecutiveFailures = 0;
     switch (kind)
     {
-        case TaskKind::ReadFlags:
-            s.interruptPending = false;
-            break;
-        case TaskKind::ReadIdentity:
-            s.identified = true;
-            s.lastDom = TimePoint{}; // DOM due immediately after identity
-            break;
-        case TaskKind::ReadDom:
-            s.lastDom = now;
-            break;
-        case TaskKind::PresenceScan:
-            break;
+    case TaskKind::ReadFlags:
+        s.interruptPending = false;
+        break;
+    case TaskKind::ReadIdentity:
+        s.identified = true;
+        s.lastDom = TimePoint{}; // DOM due immediately after identity
+        break;
+    case TaskKind::ReadDom:
+        s.lastDom = now;
+        break;
+    case TaskKind::PresenceScan:
+        break;
     }
 }
 
@@ -73,7 +73,8 @@ std::vector<Task> PollScheduler::nextCycle(TimePoint now) const
 {
     std::vector<Task> tasks{{TaskKind::PresenceScan, "", policy.costPresence}};
     milliseconds used = policy.costPresence;
-    auto tryAdd = [&](TaskKind k, const std::string& cage, milliseconds cost) {
+    auto tryAdd = [&](TaskKind k, const std::string& cage, milliseconds cost)
+    {
         if (used + cost > policy.budgetPerCycle)
         {
             return false;

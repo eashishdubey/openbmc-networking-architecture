@@ -22,8 +22,8 @@ std::string slurp(const std::string& rel)
 
 TEST(Json, ExamplesParse)
 {
-    for (const char* f : {"examples/factory-default.json",
-                          "examples/tenant-example.json"})
+    for (const char* f :
+         {"examples/factory-default.json", "examples/tenant-example.json"})
     {
         auto c = parseConfig(slurp(f));
         ASSERT_TRUE(c) << f << ": " << c.error().message;
@@ -46,7 +46,8 @@ TEST(Json, RoundTripIsLossless)
 
 TEST(Json, RejectsUnknownKeys)
 {
-    auto c = parseConfig(R"({"schemaVersion":1,"ports":{"cage1/1":{"admn":"Up"}}})");
+    auto c =
+        parseConfig(R"({"schemaVersion":1,"ports":{"cage1/1":{"admn":"Up"}}})");
     ASSERT_FALSE(c);
     EXPECT_EQ(c.error().messageId, msg::ConfigParseError);
     EXPECT_NE(c.error().message.find("admn"), std::string::npos);
@@ -54,7 +55,8 @@ TEST(Json, RejectsUnknownKeys)
 
 TEST(Json, RejectsBadEnum)
 {
-    auto c = parseConfig(R"({"schemaVersion":1,"ports":{"cage1/1":{"fec":"RS999"}}})");
+    auto c = parseConfig(
+        R"({"schemaVersion":1,"ports":{"cage1/1":{"fec":"RS999"}}})");
     ASSERT_FALSE(c);
     EXPECT_EQ(c.error().messageId, msg::ConfigParseError);
 }

@@ -1,0 +1,52 @@
+description: One logical front-panel, uplink or internal port, at /xyz/openbmc_project/network/switch/<SwitchId>/port/<cage>_<subport>.
+  Writable properties commit a one-object change; a change needing a confirmed commit
+  is refused with ConfirmRequired.
+properties:
+- name: AdminState
+  type: enum[self.State]
+  description: Desired state.
+  errors: &id001
+  - xyz.openbmc_project.Network.Switch.Error.ValidationFailed
+  - xyz.openbmc_project.Network.Switch.Error.ProtectedObjectChange
+  - xyz.openbmc_project.Network.Switch.Error.ConfirmRequired
+  - xyz.openbmc_project.Network.Switch.Error.ConfirmPending
+  - xyz.openbmc_project.Network.Switch.Error.BackendApplyFailed
+  - xyz.openbmc_project.Network.Switch.Error.PersistFailed
+  - xyz.openbmc_project.Network.Switch.Error.InternalError
+- name: OperState
+  type: enum[self.OperStatus]
+  flags:
+  - readonly
+- name: MTU
+  type: uint16
+  errors: *id001
+- name: Description
+  type: string
+  errors: *id001
+- name: ForwardingBlockedReasons
+  type: array[enum[self.BlockedReason]]
+  flags:
+  - readonly
+  description: Every reason the port is not forwarding, most fundamental first. Empty
+    means forwarding.
+enumerations:
+- name: State
+  values:
+  - name: Up
+  - name: Down
+- name: OperStatus
+  values:
+  - name: Up
+  - name: Down
+  - name: Testing
+  - name: LowerLayerDown
+  - name: NotPresent
+- name: BlockedReason
+  values:
+  - name: AdminDown
+  - name: ModuleAbsent
+  - name: LinkDown
+  - name: BPDUGuard
+  - name: STPDiscarding
+  - name: LAGNotCollecting
+  - name: StormControl
