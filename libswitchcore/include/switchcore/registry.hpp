@@ -43,6 +43,8 @@ inline constexpr std::string_view LAGMemberHasL2Config =
     "SwitchConfig.1.0.LAGMemberHasL2Config";
 inline constexpr std::string_view LAGMemberSpeedMismatch =
     "SwitchConfig.1.0.LAGMemberSpeedMismatch";
+inline constexpr std::string_view LAGMemberMTUMismatch =
+    "SwitchConfig.1.0.LAGMemberMTUMismatch";
 inline constexpr std::string_view LAGMinLinksInvalid =
     "SwitchConfig.1.0.LAGMinLinksInvalid";
 inline constexpr std::string_view StormRateInvalid =

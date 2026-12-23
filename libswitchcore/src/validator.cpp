@@ -337,6 +337,7 @@ class Checker
                       "MinLinks must be between 1 and the member count");
             }
             std::optional<uint32_t> speed;
+            std::optional<uint16_t> mtu;
             for (const auto& m : lag.members)
             {
                 if (!existing.contains(m))
@@ -370,6 +371,14 @@ class Checker
                           {m});
                 }
                 speed = s;
+                if (mtu && *mtu != pcfg.mtu)
+                {
+                    error(msg::LAGMemberMTUMismatch, path,
+                          std::format("Member {} has MTU {}, others {}", m,
+                                      pcfg.mtu, *mtu),
+                          {m});
+                }
+                mtu = pcfg.mtu;
             }
             checkL2(lag.l2, path);
         }

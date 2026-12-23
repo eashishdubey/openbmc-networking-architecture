@@ -291,6 +291,19 @@ Status SwitchdevBackend::applyLag(const std::string& name, const LagConfig& cfg)
         return fail(std::string(msg::BackendApplyFailed),
                     "bond or bridge missing");
     }
+    // The kernel forces the bond's MTU onto every member it enslaves (and
+    // restores the member's own MTU on release). The validator guarantees
+    // members agree, so give the bond their MTU first; otherwise members
+    // silently drop to the bond default of 1500. Found on netdevsim in CI.
+    if (!cfg.members.empty())
+    {
+        if (auto s =
+                nl::setMtu(*sock, *bond, shadow.port(cfg.members.front()).mtu);
+            !s)
+        {
+            return s;
+        }
+    }
     const std::set<std::string> wanted(cfg.members.begin(), cfg.members.end());
     std::set<std::string> had;
     if (auto it = appliedLags.find(name); it != appliedLags.end())

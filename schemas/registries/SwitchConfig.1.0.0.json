@@ -185,6 +185,16 @@
       ],
       "Resolution": "Use members of equal speed."
     },
+    "LAGMemberMTUMismatch": {
+      "Description": "Members of a LAG have different MTUs.",
+      "Message": "Members of LAG %1 have different MTUs.",
+      "MessageSeverity": "Warning",
+      "NumberOfArgs": 1,
+      "ParamTypes": [
+        "string"
+      ],
+      "Resolution": "Set the same MTU on every member; a bond forces one MTU on all of them."
+    },
     "LAGMinLinksInvalid": {
       "Description": "MinLinks of LAG the object is invalid.",
       "Message": "MinLinks of LAG %1 is invalid.",

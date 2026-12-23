@@ -183,6 +183,14 @@ TEST_F(Validator, LagMemberSpeedMismatch)
     EXPECT_TRUE(has(run(), msg::LAGMemberSpeedMismatch));
 }
 
+TEST_F(Validator, LagMemberMtuMismatch)
+{
+    cand.lags["po1"].members = {"cage1/1", "cage2/1"};
+    EXPECT_FALSE(has(run(), msg::LAGMemberMTUMismatch));
+    cand.ports["cage2/1"].mtu = 1500;
+    EXPECT_TRUE(has(run(), msg::LAGMemberMTUMismatch));
+}
+
 TEST_F(Validator, LagCapacity)
 {
     caps.lagCapacity = 1;

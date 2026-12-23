@@ -49,6 +49,9 @@
 - name: LAGMemberSpeedMismatch
   description: SwitchConfig.1.0.LAGMemberSpeedMismatch; the D-Bus error description
     carries the message text.
+- name: LAGMemberMTUMismatch
+  description: SwitchConfig.1.0.LAGMemberMTUMismatch; the D-Bus error description
+    carries the message text.
 - name: LAGMinLinksInvalid
   description: SwitchConfig.1.0.LAGMinLinksInvalid; the D-Bus error description carries
     the message text.
