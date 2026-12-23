@@ -21,8 +21,10 @@ import time
 import urllib.error
 import urllib.request
 
-bmcweb_bin, mapper_bin, switchd_bin, src = sys.argv[1:5]
-ex = os.path.join(os.path.abspath(src), "examples")
+# Absolute: the daemons run with a temporary directory as cwd.
+bmcweb_bin, mapper_bin, switchd_bin, src = (os.path.abspath(a)
+                                            for a in sys.argv[1:5])
+ex = os.path.join(src, "examples")
 tmp = tempfile.mkdtemp(prefix="redfish-smoke-")
 bus = os.path.join(tmp, "bus")
 address = f"unix:path={bus}"
