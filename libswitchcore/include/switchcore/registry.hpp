@@ -51,6 +51,10 @@ inline constexpr std::string_view ManagementVLANRemoval =
     "SwitchConfig.1.0.ManagementVLANRemoval";
 inline constexpr std::string_view ValidationFailed =
     "SwitchConfig.1.0.ValidationFailed";
+inline constexpr std::string_view ConfirmRequired =
+    "SwitchConfig.1.0.ConfirmRequired";
+inline constexpr std::string_view InternalError =
+    "SwitchConfig.1.0.InternalError";
 inline constexpr std::string_view ConfirmPending =
     "SwitchConfig.1.0.ConfirmPending";
 inline constexpr std::string_view NoPendingConfirm =

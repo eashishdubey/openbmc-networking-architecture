@@ -30,7 +30,7 @@ switchd_sim = executable(
 )
 
 if have_dbus
-    executable(
+    switchd_exe = executable(
         'phosphor-switchd',
         'src/dbus_service.cpp',
         'src/logging_sink.cpp',

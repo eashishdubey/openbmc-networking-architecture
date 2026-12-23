@@ -63,7 +63,8 @@ Toolchain floor: GCC 13 (OpenBMC scarthgap), so no `<print>`.
 | libswitchcore, fake backend, libtransceiver | Built with `-Werror`; 129 gtest cases pass, also under ASan and UBSan |
 | SWSS backend | Built; CONFIG_DB projection and diff tested against an in-memory Redis. **Not run against a real SONiC.** |
 | switchdev backend | Built. **Not run**: the conformance suite skips it unless `SWITCHD_NETDEVSIM=1` and running as root |
-| phosphor-switchd / phosphor-transceiverd D-Bus code | **Written, never compiled**: sdbusplus was not available in the authoring environment. Expect fixes on first OpenBMC build. |
+| phosphor-switchd | Compiles against sdbusplus, phosphor-logging and phosphor-dbus-interfaces built from source; `test/integration/dbus_smoke.py` drives the running daemon on a private bus (21 checks: writes, validation errors as D-Bus error names, confirm and auto-rollback, restart persistence) |
+| phosphor-transceiverd | Compiles and links. **Not run**: needs real I2C and a presence CPLD |
 | PDI YAML, bmcweb Redfish handlers, Yocto layer, ADRs, CI | **Not written yet** |
 
 ## Design rules (short form)

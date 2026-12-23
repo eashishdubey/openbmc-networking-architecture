@@ -32,14 +32,42 @@ std::string pdi(std::string_view group, std::string_view value)
     return std::format("{}.{}.{}", ifacePrefix, group, value);
 }
 
+/// D-Bus error carrying the registry message ID in its name, so bmcweb can
+/// map it 1:1 to a Redfish message ("SwitchConfig.1.0.VLANNotDefined" ->
+/// "xyz.openbmc_project.Network.Switch.Error.VLANNotDefined") and the
+/// human-readable text in its description.
+class SwitchError final : public sdbusplus::exception::generated_exception
+{
+  public:
+    SwitchError(std::string_view messageId, std::string message) :
+        errName(std::string(ifacePrefix) + ".Error." +
+                std::string(messageId.substr(messageId.rfind('.') + 1))),
+        errDescription(std::string(messageId) + ": " + std::move(message))
+    {}
+    const char* name() const noexcept override
+    {
+        return errName.c_str();
+    }
+    const char* description() const noexcept override
+    {
+        return errDescription.c_str();
+    }
+    const char* what() const noexcept override
+    {
+        return errDescription.c_str();
+    }
+
+  private:
+    std::string errName;
+    std::string errDescription;
+};
+
 [[noreturn]] void throwDbus(const std::string& messageId,
                             const std::string& message)
 {
     lg2::warning("Switch request rejected: {ID} {MSG}", "ID", messageId, "MSG",
                  message);
-    // bmcweb maps the error name/message back to a Redfish message.
-    throw sdbusplus::exception::SdBusError(
-        EINVAL, (messageId + ": " + message).c_str());
+    throw SwitchError(messageId, message);
 }
 
 template <typename E>
@@ -113,8 +141,12 @@ std::string DbusService::switchPath() const
 
 std::string DbusService::portPath(const std::string& key) const
 {
-    // object_path's operator/ escapes the '/' inside "cage12/1".
-    return (sdbusplus::message::object_path(switchPath()) / "port" / key).str;
+    // "cage12/1" -> ".../port/cage12_1". Unambiguous because cage names are
+    // [A-Za-z][A-Za-z0-9]* (parsePlatform enforces it) and the sub-port is
+    // always the digits after the last '_'. object_path's operator/ would
+    // escape this to "_63age12_2f1", which nobody can read in Redfish logs.
+    auto pk = PortKey::parse(key);
+    return std::format("{}/port/{}_{}", switchPath(), pk->cage, pk->subport);
 }
 
 std::string DbusService::vlanPath(uint16_t vid) const
@@ -130,9 +162,34 @@ std::string DbusService::lagPath(const std::string& name) const
 void DbusService::commitChange(const std::function<void(SwitchConfig&)>& mutate)
 {
     SwitchConfig candidate = engine.running();
-    mutate(candidate);
-    auto r = engine.commit(std::move(candidate),
-                           {.user = "dbus", .source = "property-set"});
+    Result<CommitReceipt> r = std::unexpected(Error{});
+    try
+    {
+        mutate(candidate);
+        // A single-property write cannot carry a confirm timeout. Silently
+        // opening a confirm window would revert the write minutes later with
+        // no client expecting it, so refuse and point at Apply instead.
+        // Validation errors (e.g. ProtectedObjectChange) take precedence.
+        if (auto vr = engine.dryRun(candidate, {});
+            vr.ok() && vr.requiresConfirm())
+        {
+            throwDbus(std::string(msg::ConfirmRequired),
+                      "this change touches a protected object or uplink; "
+                      "use Configuration.Apply with a confirm timeout");
+        }
+        r = engine.commit(std::move(candidate),
+                          {.user = "dbus", .source = "property-set"});
+    }
+    catch (const sdbusplus::exception_t&)
+    {
+        throw;
+    }
+    catch (const std::exception& e)
+    {
+        // sdbusplus turns any other exception into a bare InvalidArgs;
+        // keep the reason visible to bmcweb and the journal.
+        throwDbus(std::string(msg::InternalError), e.what());
+    }
     if (!r)
     {
         throwDbus(r.error().diagnostics.empty()
@@ -210,7 +267,7 @@ void DbusService::addSwitchObject()
     vlanCreateIface->register_method(
         "CreateVLAN", [this](uint16_t vid, const std::string& name) {
             commitChange([&](SwitchConfig& c) { c.vlans[vid] = {name, true}; });
-            return sdbusplus::message::object_path(vlanPath(vid));
+            return sdbusplus::object_path(vlanPath(vid));
         });
     vlanCreateIface->initialize();
 
@@ -223,7 +280,7 @@ void DbusService::addSwitchObject()
                 l.mode = fromPdi<LagMode>(mode);
                 c.lags[name] = l;
             });
-            return sdbusplus::message::object_path(lagPath(name));
+            return sdbusplus::object_path(lagPath(name));
         });
     lagCreateIface->initialize();
 }
@@ -236,18 +293,26 @@ void DbusService::addPort(const std::string& key)
 
     // Writable property: during refresh() we only mirror state; otherwise
     // the write becomes a one-object commit.
-    auto rw = [this, key]<typename T>(Iface& iface, const std::string& name,
-                                      T init,
-                                      std::function<void(PortConfig&, const T&)>
-                                          apply) {
+    //
+    // Setter closures must capture only trivially copyable values.
+    // sdbusplus::asio::register_property_rw() hands the same closure to two
+    // callbacks as `CallbackTypeSet(f), std::move(f)` in one argument list;
+    // GCC evaluates right to left, so the D-Bus Set path receives a copy of a
+    // moved-from closure. A captured std::string or std::function is then
+    // empty (bad_function_call). The key lives in the portIfaces node, which
+    // outlives the interfaces registered here.
+    const std::string* keyp = &portIfaces.find(key)->first;
+    auto rw = [this, keyp]<typename T>(Iface& iface, const std::string& name,
+                                       T init,
+                                       void (*apply)(PortConfig&, const T&)) {
         iface->register_property(
-            name, init, [this, key, apply](const T& req, T& cur) {
+            name, init, [this, keyp, apply](const T& req, T& cur) {
                 if (!publishing)
                 {
                     commitChange([&](SwitchConfig& c) {
-                        auto p = c.port(key);
+                        auto p = c.port(*keyp);
                         apply(p, req);
-                        c.ports[key] = p;
+                        c.ports[*keyp] = p;
                     });
                 }
                 cur = req;
@@ -332,8 +397,9 @@ void DbusService::addPort(const std::string& key)
         "Associations",
         std::vector<std::tuple<std::string, std::string, std::string>>{
             {"connected_to", "ports",
-             std::format("/xyz/openbmc_project/inventory/system/switch/{}/"
-                         "cage/{}",
+             // Same tree phosphor-transceiverd and entity-manager use:
+             // .../switch/<id>/<cage>[/transceiver]
+             std::format("/xyz/openbmc_project/inventory/system/switch/{}/{}",
                          engine.platform().switchId, pk ? pk->cage : "")}});
     assoc->initialize();
     ifs["Associations"] = assoc;
@@ -401,9 +467,12 @@ void DbusService::syncLags()
     {
         auto iface = server.add_interface(lagPath(name),
                                           std::string(ifacePrefix) + ".LAG");
-        const std::string n = name;
-        auto set = [this, n](auto mutate) {
-            commitChange([&](SwitchConfig& c) { mutate(c.lags[n]); });
+        // See addPort(): capture a pointer to the stable map key, never a
+        // std::string, in property setters.
+        lagIfaces[name] = nullptr;
+        const std::string* np = &lagIfaces.find(name)->first;
+        auto set = [this, np](auto mutate) {
+            commitChange([&](SwitchConfig& c) { mutate(c.lags[*np]); });
         };
         iface->register_property(
             "Mode", pdi("LAG.Mode", toString(cfg.mode)),
@@ -446,8 +515,8 @@ void DbusService::syncLags()
                 cur = req;
                 return true;
             });
-        iface->register_method("Delete", [this, n] {
-            commitChange([&](SwitchConfig& c) { c.lags.erase(n); });
+        iface->register_method("Delete", [this, np] {
+            commitChange([&](SwitchConfig& c) { c.lags.erase(*np); });
         });
         iface->initialize();
         lagIfaces[name] = iface;

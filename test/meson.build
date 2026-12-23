@@ -66,3 +66,20 @@ test(
     args: [files('../tools/check_layering.py'), meson.project_source_root()],
     suite: 'lint',
 )
+
+# End-to-end D-Bus test: needs the daemon plus dbus-daemon and busctl.
+dbus_daemon = find_program('dbus-daemon', required: false)
+busctl = find_program('busctl', required: false)
+if have_dbus and dbus_daemon.found() and busctl.found()
+    test(
+        'dbus-smoke',
+        python3,
+        args: [
+            files('integration/dbus_smoke.py'),
+            switchd_exe,
+            meson.project_source_root(),
+        ],
+        suite: 'integration',
+        timeout: 60,
+    )
+endif

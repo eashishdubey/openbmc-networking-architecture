@@ -325,6 +325,26 @@
         "string"
       ],
       "Resolution": "None."
+    },
+    "ConfirmRequired": {
+      "Description": "The change touches a protected object or an uplink and must be submitted as a confirmed commit.",
+      "Message": "Changing %1 can cut off management or the rack; submit it as a confirmed commit.",
+      "MessageSeverity": "Warning",
+      "NumberOfArgs": 1,
+      "ParamTypes": [
+        "string"
+      ],
+      "Resolution": "Use the Configuration Apply action with a confirm timeout, then confirm after verifying connectivity."
+    },
+    "InternalError": {
+      "Description": "The switch service hit an unexpected internal error.",
+      "Message": "Internal error in the switch service: %1",
+      "MessageSeverity": "Critical",
+      "NumberOfArgs": 1,
+      "ParamTypes": [
+        "string"
+      ],
+      "Resolution": "Collect a BMC debug dump and report it."
     }
   }
 }

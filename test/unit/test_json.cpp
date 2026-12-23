@@ -78,3 +78,12 @@ TEST(Json, PlatformRejectsBadBreakout)
         R"({"cages":{"cage1":{"lanes":4,"breakoutModes":["4xFAST"]}}})");
     ASSERT_FALSE(p);
 }
+
+TEST(Json, PlatformRejectsUnsafeCageNames)
+{
+    for (const char* bad : {"cage_1", "1cage", "cage/1", "cage-1", ""})
+    {
+        auto doc = std::string(R"({"cages":{")") + bad + R"(":{"lanes":4}}})";
+        EXPECT_FALSE(parsePlatform(doc)) << bad;
+    }
+}

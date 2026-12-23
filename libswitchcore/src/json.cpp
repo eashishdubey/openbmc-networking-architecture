@@ -4,6 +4,9 @@
 #include "switchcore/names.hpp"
 #include "switchcore/registry.hpp"
 
+#include <algorithm>
+#include <cctype>
+
 #include <nlohmann/json.hpp>
 
 #include <charconv>
@@ -336,6 +339,17 @@ Result<PlatformDescription> parsePlatform(std::string_view text)
         for (const auto& [name, c] : j.at("cages").items())
         {
             const std::string w = "cages/" + name;
+            // Cage names become D-Bus path elements and Redfish Ids.
+            const bool nameOk =
+                !name.empty() && std::isalpha(static_cast<unsigned char>(name[0])) &&
+                std::ranges::all_of(name, [](char ch) {
+                    return std::isalnum(static_cast<unsigned char>(ch)) != 0;
+                });
+            if (!nameOk)
+            {
+                throw ParseError(std::format(
+                    "{}: cage names must match [A-Za-z][A-Za-z0-9]*", w));
+            }
             allowOnly(c, w, {"type", "lanes", "breakoutModes"});
             CageInfo info;
             info.type = enumField(c, "type", PortType::FrontPanel, w);
