@@ -11,6 +11,7 @@
 #include "switchbe/fake_backend.hpp"
 #include "switchbe/swss_backend.hpp"
 #include "switchcore/planner.hpp"
+#include "switchcore/reconcile.hpp"
 #include "switchcore/registry.hpp"
 
 #ifdef HAVE_SWITCHDEV
@@ -50,9 +51,24 @@ class Conformance : public ::testing::TestWithParam<BackendCase>
         be = GetParam().make();
         auto s = be->init(platform);
         ASSERT_TRUE(s) << s.error().message;
+        // Real hardware does not start in the model's default state (e.g.
+        // netdevsim ports come up with MTU 1500, the model default is 9100).
+        // The daemon handles that with a warm start; do the same, so every
+        // test begins from a known baseline and the reconcile path itself
+        // is exercised against the real backend.
+        RecordingEventSink events;
+        Reconciler reconciler(*be, platform, events);
+        auto ws = reconciler.warmStart(SwitchConfig{});
+        ASSERT_TRUE(ws) << ws.error().message;
+        auto obs = be->observedConfig();
+        ASSERT_TRUE(obs) << obs.error().message;
+        auto residual = makePlan(*obs, SwitchConfig{}, platform);
+        ASSERT_TRUE(residual.empty())
+            << "warm start did not converge: " << describe(residual.front());
     }
 
-    /// Apply `cfg` from empty and check the backend converged.
+    /// Apply the incremental plan `from` -> `to` (what a commit does) and
+    /// check the hardware reads back as `to`.
     void converge(const SwitchConfig& from, const SwitchConfig& to)
     {
         auto rep =
