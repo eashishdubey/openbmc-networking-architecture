@@ -28,6 +28,9 @@ The ASIC keeps forwarding when the BMC restarts.
 | `test/` | gtest unit tests, parameterized backend conformance suite | gtest |
 | `tools/` | `swcfg.py` (validate, diff), contract, registry, layering and YAML checkers, all run as meson tests | python3 |
 | `ci/`, `.github/` | Pinned OpenBMC dependency build, unit/ASan/D-Bus/netdevsim/lint jobs | — |
+| `meta-switch-authority/` | Yocto layer: recipe (two packages), package group, kernel config fragment | — |
+| `bmcweb-integration/` | Redfish mapping specification (resources, properties, actions, error → HTTP) | — |
+| `docs/` | `ARCHITECTURE.md`, `threat-model.md`, `adr/` (10 decisions) | — |
 
 The layering is enforced, not just intended. The core and the backends never
 include D-Bus, phosphor-logging or boost headers, and one backend never
@@ -62,14 +65,19 @@ Toolchain floor: GCC 13 (OpenBMC scarthgap), so no `<print>`.
 
 | Component | State |
 |---|---|
-| libswitchcore, fake backend, libtransceiver | Built with `-Werror`; 129 gtest cases pass, also under ASan and UBSan |
+| libswitchcore, fake backend, libtransceiver | Built with `-Werror`; 130 gtest cases pass (9 switchdev cases skip without netdevsim), also under ASan and UBSan |
 | SWSS backend | Built; CONFIG_DB projection and diff tested against an in-memory Redis. **Not run against a real SONiC.** |
-| switchdev backend | Built. **Not run**: the conformance suite skips it unless `SWITCHD_NETDEVSIM=1` and running as root |
+| switchdev backend | Built. **Not run on a kernel**: conformance needs netdevsim (`ci/netdevsim.sh`, root); GitHub hosted kernels lack it and CI says so in a warning |
 | phosphor-switchd | Compiles against sdbusplus, phosphor-logging and phosphor-dbus-interfaces built from source; `test/integration/dbus_smoke.py` drives the running daemon on a private bus (21 checks: writes, validation errors as D-Bus error names, confirm and auto-rollback, restart persistence) |
 | phosphor-transceiverd | Compiles and links. **Not run**: needs real I2C and a presence CPLD |
 | D-Bus YAML | sdbus++ generates every file; `dbus_smoke.py` checks the live daemon's introspection against it (names, signatures, writability, enum values) |
 | JSON Schemas | Agree with the C++ parser in both directions (`swcfg.py check-examples --sim`) |
-| bmcweb Redfish handlers, Yocto layer, ADRs | **Not written yet** |
+| Yocto layer | Written. **Not built with bitbake**; first build in an OpenBMC tree will need small fixes |
+| bmcweb Redfish handlers | **Specification only** (`bmcweb-integration/README.md`); code must be written inside a real bmcweb build |
+
+Start with [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), then the
+[ADRs](docs/adr/README.md). [`CONTRIBUTING.md`](CONTRIBUTING.md) has the 7-layer
+checklist for adding a feature and the rules CI enforces.
 
 ## Design rules (short form)
 

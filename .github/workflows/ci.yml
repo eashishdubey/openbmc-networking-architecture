@@ -59,16 +59,21 @@ jobs:
   netdevsim:
     name: switchdev backend on netdevsim
     runs-on: ubuntu-24.04
-    # GitHub runners may lack netdevsim for their kernel; this job reports
-    # rather than gates until that is confirmed.
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - run: |
           sudo apt-get update -q
           sudo apt-get install -y -q meson ninja-build g++ pkg-config \
-            nlohmann-json3-dev libssl-dev libgtest-dev libgmock-dev \
-            "linux-modules-extra-$(uname -r)"
+            nlohmann-json3-dev libssl-dev libgtest-dev libgmock-dev
+          # Hosted runners' Azure kernels usually ship no netdevsim. Say so
+          # loudly instead of failing forever or passing silently; run this
+          # job on a self-hosted runner (or QEMU) to get real coverage.
+          if ! sudo modprobe netdevsim 2>/dev/null &&
+             ! { sudo apt-get install -y -q "linux-modules-extra-$(uname -r)" &&
+                 sudo modprobe netdevsim; }; then
+            echo "::warning title=switchdev backend NOT TESTED::netdevsim is unavailable on kernel $(uname -r)"
+            exit 0
+          fi
           meson setup build-plain -Ddbus=disabled
           meson compile -C build-plain
           sudo ci/netdevsim.sh build-plain
