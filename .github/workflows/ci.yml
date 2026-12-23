@@ -56,6 +56,66 @@ jobs:
           meson setup build -Ddbus=enabled
           meson test -C build --print-errorlogs
 
+  redfish:
+    name: bmcweb with the switch integration + Redfish end-to-end test
+    runs-on: ubuntu-24.04
+    env:
+      BMCWEB_REF: 7a92009195313a4d73a78f04f9aba1711bf91093
+      OBJMGR_REF: 14658a9854eeda1def8ea95863dabf4c6f3d833a
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        # No libgtest-dev on purpose: bmcweb needs gtest >= 1.15 and takes it
+        # from its wrap; Ubuntu's 1.14 headers would shadow it.
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q meson ninja-build g++ pkg-config cmake \
+            nlohmann-json3-dev libssl-dev libsystemd-dev systemd-dev \
+            libboost-dev libboost-context-dev libboost-coroutine-dev dbus \
+            libdbus-1-dev libpam0g-dev libtinyxml2-dev python3-pip
+      - name: Cache OpenBMC libraries
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: /opt/openbmc
+          key: openbmc-deps-${{ hashFiles('ci/build-openbmc-deps.sh') }}
+      - name: Build sdbusplus, phosphor-dbus-interfaces, phosphor-logging
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: sudo PREFIX=/opt/openbmc ci/build-openbmc-deps.sh
+      - name: Build phosphor-switchd, bmcweb (patched) and the mapper
+        run: |
+          sudo pip install --break-system-packages -q inflection mako pyyaml
+          export PKG_CONFIG_PATH=/opt/openbmc/lib/x86_64-linux-gnu/pkgconfig:/opt/openbmc/share/pkgconfig
+          export CPLUS_INCLUDE_PATH=/opt/openbmc/include
+          meson setup build -Ddbus=enabled -Dtests=disabled
+          meson compile -C build phosphor-switchd/phosphor-switchd
+
+          git clone -q https://github.com/openbmc/bmcweb.git ../bmcweb
+          git -C ../bmcweb checkout -q "$BMCWEB_REF"
+          bmcweb-integration/apply.sh ../bmcweb
+          meson setup ../bw ../bmcweb -Dtests=enabled -Dkvm=disabled \
+            -Dvm-websocket=disabled -Dhttp-zstd=disabled \
+            -Dinsecure-disable-auth=enabled -Dinsecure-disable-ssl=enabled \
+            -Dinsecure-disable-csrf=enabled -Dredfish-dbus-log=disabled \
+            -Dredfish-bmc-journal=disabled -Dhost-serial-socket=disabled \
+            -Dstatic-hosting=disabled -Dwerror=false
+          ninja -C ../bw bmcweb test/ethernet_switch_test test/fabric_test
+
+          git clone -q https://github.com/openbmc/phosphor-objmgr.git ../objmgr
+          git -C ../objmgr checkout -q "$OBJMGR_REF"
+          meson setup ../om ../objmgr -Dtests=disabled
+          ninja -C ../om mapperx
+      - name: Unit tests in bmcweb's harness
+        run: |
+          export LD_LIBRARY_PATH=/opt/openbmc/lib/x86_64-linux-gnu
+          ../bw/test/ethernet_switch_test
+          ../bw/test/fabric_test
+      - name: Redfish end-to-end
+        run: |
+          export LD_LIBRARY_PATH=/opt/openbmc/lib/x86_64-linux-gnu
+          python3 test/integration/redfish_smoke.py ../bw/bmcweb ../om/mapperx \
+            build/phosphor-switchd/phosphor-switchd .
+
   netdevsim:
     name: switchdev backend on netdevsim
     runs-on: ubuntu-24.04
@@ -87,6 +147,12 @@ jobs:
       - run: python3 tools/check_registry.py .
       - run: python3 tools/swcfg.py check-examples .
       - name: clang-format
+        # bmcweb-integration/ uses bmcweb's own .clang-format, which needs a
+        # newer clang-format than Ubuntu ships.
         run: |
           sudo apt-get install -y -q clang-format
-          git ls-files '*.cpp' '*.hpp' | xargs clang-format --dry-run --Werror
+          git ls-files '*.cpp' '*.hpp' ':!bmcweb-integration' |
+            xargs clang-format --dry-run --Werror
+          pip install -q "clang-format==21.*"
+          git ls-files 'bmcweb-integration/*.cpp' 'bmcweb-integration/*.hpp' |
+            xargs "$(python3 -c 'import clang_format,os;print(os.path.join(os.path.dirname(clang_format.__file__),"data/bin/clang-format"))')" --dry-run --Werror

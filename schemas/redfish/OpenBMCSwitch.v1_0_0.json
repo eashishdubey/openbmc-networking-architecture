@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/eashishdubey/openbmc-networking-architecture/schemas/redfish/OpenBMCSwitch.v1_0_0.json",
+  "title": "OpenBMC OEM extensions for Ethernet switches (Switch, Port, actions)",
+  "description": "Oem.OpenBMC objects served by bmcweb-integration/redfish-core/lib/ethernet_switch.hpp. JSON Schema only; CSDL for $metadata is not written yet.",
+  "$defs": {
+    "Switch": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "@odata.type": {
+          "const": "#OpenBMCSwitch.v1_0_0.Switch"
+        },
+        "ConfigurationGeneration": {
+          "type": "integer",
+          "minimum": 0,
+          "readOnly": true
+        },
+        "PendingConfirmGeneration": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "readOnly": true,
+          "description": "Generation awaiting Confirm; null when none."
+        },
+        "Backend": {
+          "type": "string",
+          "readOnly": true
+        },
+        "Configuration": {
+          "$ref": "../switch-config.schema.json",
+          "readOnly": true,
+          "description": "The running configuration document."
+        }
+      }
+    },
+    "Port": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "@odata.type": {
+          "const": "#OpenBMCPort.v1_0_0.Port"
+        },
+        "MTU": {
+          "type": "integer",
+          "minimum": 68,
+          "maximum": 65535
+        },
+        "ConfiguredSpeedMbps": {
+          "type": "integer",
+          "minimum": 0,
+          "readOnly": true,
+          "description": "0 means the platform default for the breakout mode."
+        },
+        "FEC": {
+          "enum": [
+            "Auto",
+            "None",
+            "RS528",
+            "RS544"
+          ],
+          "readOnly": true
+        },
+        "AutoNegotiation": {
+          "type": "boolean",
+          "readOnly": true
+        },
+        "ForwardingBlockedReasons": {
+          "type": "array",
+          "readOnly": true,
+          "items": {
+            "enum": [
+              "AdminDown",
+              "ModuleAbsent",
+              "LinkDown",
+              "BPDUGuard",
+              "STPDiscarding",
+              "LAGNotCollecting",
+              "StormControl"
+            ]
+          }
+        },
+        "VLAN": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "Mode": {
+              "enum": [
+                "Access",
+                "Trunk"
+              ]
+            },
+            "AccessVLAN": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4094
+            },
+            "NativeVLAN": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4094
+            },
+            "AllowedVLANs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "Start",
+                  "End"
+                ],
+                "properties": {
+                  "Start": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 4094
+                  },
+                  "End": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 4094
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "ValidateConfiguration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "Configuration"
+      ],
+      "properties": {
+        "Configuration": {
+          "type": "object"
+        }
+      }
+    },
+    "ApplyConfiguration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "Configuration"
+      ],
+      "properties": {
+        "Configuration": {
+          "type": "object"
+        },
+        "ConfirmTimeoutSeconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "Force": {
+          "type": "boolean"
+        },
+        "IfMatchGeneration": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "0 or absent: no check."
+        }
+      }
+    },
+    "Confirm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "Generation"
+      ],
+      "properties": {
+        "Generation": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "Rollback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "Generation"
+      ],
+      "properties": {
+        "Generation": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

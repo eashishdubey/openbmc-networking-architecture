@@ -101,16 +101,23 @@ Defined in `yaml/` and checked against the live daemon by
 confirmed commit it is refused with `ConfirmRequired`; use `Apply` instead
 (ADR-0009).
 
-## 5. Redfish mapping (planned, `bmcweb-integration/`)
+## 5. Redfish (`bmcweb-integration/`, ADR-0011)
+
+The switch is a member of bmcweb's existing
+`/redfish/v1/Fabrics/<fabric>/Switches` collection, next to any PCIe
+switches. Upstream's handlers dispatch to `ethernet_switch.hpp` when the
+switch's D-Bus path is under `/xyz/openbmc_project/network/switch/`.
 
 | Redfish | D-Bus |
 |---|---|
-| `/redfish/v1/Fabrics/Switch0/Switches/tor0` | switch object, `Configuration.Generation` as ETag |
-| `.../Switches/tor0/Ports/cage1_1` | `port/cage1_1` |
-| `PATCH` with `If-Match` | property write, or `Apply` with `IfMatchGeneration` |
-| OEM action `#Switch.ApplyConfiguration` / `#Switch.Confirm` | `Configuration.Apply` / `Confirm` |
-| `@Message.ExtendedInfo` | the D-Bus error's message ID, looked up in the `SwitchConfig` registry |
-| `/redfish/v1/Systems/system/LogServices/EventLog` | phosphor-logging entries with `REDFISH_MESSAGE_ID` from `SwitchEvents` |
+| `GET .../Switches/tor0` | `Configuration` properties + `Get()` (embedded as `Oem.OpenBMC.Configuration`) |
+| `GET .../Ports/cage5_1` | `Port`, `Port.Ethernet`, `Port.VLAN` |
+| `PATCH .../Ports/cage5_1` | read document, edit, `Apply(IfMatchGeneration)`: one atomic commit |
+| `POST .../Actions/Oem/OpenBMCSwitch.{ValidateConfiguration,ApplyConfiguration,Confirm,Rollback}` | the method of the same name |
+| `@Message.ExtendedInfo` | `SwitchConfig.1.0.<Id>` from the D-Bus error name; status per the table in `bmcweb-integration/README.md` |
+
+`test/integration/redfish_smoke.py` checks all of this over HTTP against a
+real bmcweb, the ObjectMapper and phosphor-switchd.
 
 ## 6. State and persistence
 

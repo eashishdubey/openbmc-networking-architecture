@@ -1,0 +1,156 @@
+diff --git a/redfish-core/lib/fabric.hpp b/redfish-core/lib/fabric.hpp
+index 1d6d9110..692c1b3d 100644
+--- a/redfish-core/lib/fabric.hpp
++++ b/redfish-core/lib/fabric.hpp
+@@ -6,6 +6,7 @@
+ #include "async_resp.hpp"
+ #include "dbus_utility.hpp"
+ #include "error_messages.hpp"
++#include "ethernet_switch.hpp"
+ #include "generated/enums/resource.hpp"
+ #include "http_request.hpp"
+ #include "logging.hpp"
+@@ -27,8 +28,12 @@
+ #include <string_view>
+ #include <utility>
+ 
+-static constexpr std::array<std::string_view, 1> switchInterfaces = {
+-    "xyz.openbmc_project.Inventory.Item.PCIeSwitch"};
++// PCIe switches are inventory items; Ethernet switches managed by
++// phosphor-switchd are found by their configuration interface.
++static constexpr std::array<std::string_view, 2> switchInterfaces = {
++    "xyz.openbmc_project.Inventory.Item.PCIeSwitch",
++    redfish::ethernet_switch::configIface};
++static constexpr const char* switchSearchRoot = "/xyz/openbmc_project";
+ 
+ namespace redfish
+ {
+@@ -124,6 +129,12 @@ inline void handleFabricSwitchPathSwitchGet(
+     const std::string& fabricId, const std::string& switchId,
+     const std::string& switchPath, const std::string& switchService)
+ {
++    if (ethernet_switch::isEthernetSwitchPath(switchPath))
++    {
++        ethernet_switch::handleSwitchGet(asyncResp, fabricId, switchId,
++                                         switchPath, switchService);
++        return;
++    }
+     asyncResp->res.jsonValue["@odata.type"] = "#Switch.v1_7_0.Switch";
+     asyncResp->res.jsonValue["@odata.id"] = boost::urls::format(
+         "/redfish/v1/Fabrics/{}/Switches/{}", fabricId, switchId);
+@@ -213,7 +224,7 @@ inline void getFabricSwitchPath(
+     }
+ 
+     dbus::utility::getSubTree(
+-        "/xyz/openbmc_project/inventory", 0, switchInterfaces,
++        switchSearchRoot, 0, switchInterfaces,
+         std::bind_front(handleFabricSwitchPaths, asyncResp, switchId,
+                         std::move(callback)));
+ }
+@@ -263,9 +274,8 @@ inline void handleFabricSwitchCollectionGet(
+         "#SwitchCollection.SwitchCollection";
+     asyncResp->res.jsonValue["Name"] = fabricId + " Switch Collection";
+ 
+-    collection_util::getCollectionMembers(
+-        asyncResp, switchUrl, switchInterfaces,
+-        "/xyz/openbmc_project/inventory");
++    collection_util::getCollectionMembers(asyncResp, switchUrl,
++                                          switchInterfaces, switchSearchRoot);
+ }
+ 
+ inline void handleFabricGet(crow::App& app, const crow::Request& req,
+diff --git a/redfish-core/lib/switch_port.hpp b/redfish-core/lib/switch_port.hpp
+index a4e8aad0..402a7768 100644
+--- a/redfish-core/lib/switch_port.hpp
++++ b/redfish-core/lib/switch_port.hpp
+@@ -6,6 +6,7 @@
+ #include "async_resp.hpp"
+ #include "dbus_utility.hpp"
+ #include "error_messages.hpp"
++#include "ethernet_switch.hpp"
+ #include "fabric.hpp"
+ #include "generated/enums/port.hpp"
+ #include "generated/enums/resource.hpp"
+@@ -409,6 +410,12 @@ inline void getFabricSwitchPortPaths(
+     const std::string& fabricId, const std::string& switchId,
+     const std::string& switchPath, const std::string& /*switchService*/)
+ {
++    if (ethernet_switch::isEthernetSwitchPath(switchPath))
++    {
++        ethernet_switch::handlePortCollectionGet(asyncResp, fabricId, switchId,
++                                                 switchPath);
++        return;
++    }
+     std::string associationPath = switchPath + "/connecting";
+     dbus::utility::getAssociatedSubTreePaths(
+         associationPath,
+@@ -465,9 +472,15 @@ inline void handleFabricSwitchPortMetricsGet(
+ 
+     getFabricSwitchPath(
+         asyncResp, fabricId, switchId,
+-        [asyncResp, fabricId, switchId,
+-         portId](const std::string& switchPath,
+-                 const std::string& /*switchService*/) {
++        [asyncResp, fabricId, switchId, portId](
++            const std::string& switchPath, const std::string& switchService) {
++            if (ethernet_switch::isEthernetSwitchPath(switchPath))
++            {
++                ethernet_switch::handlePortMetricsGet(
++                    asyncResp, fabricId, switchId, switchPath, switchService,
++                    portId);
++                return;
++            }
+             getAssociatedPortPath(
+                 asyncResp, portId,
+                 std::bind_front(handleFabricSwitchPortPathPortMetricsGet,
+@@ -489,9 +502,15 @@ inline void handleFabricSwitchPortGet(
+ 
+     getFabricSwitchPath(
+         asyncResp, fabricId, switchId,
+-        [asyncResp, fabricId, switchId,
+-         portId](const std::string& switchPath,
+-                 const std::string& /*switchService*/) {
++        [asyncResp, fabricId, switchId, portId](
++            const std::string& switchPath, const std::string& switchService) {
++            if (ethernet_switch::isEthernetSwitchPath(switchPath))
++            {
++                ethernet_switch::handlePortGet(asyncResp, fabricId, switchId,
++                                               switchPath, switchService,
++                                               portId);
++                return;
++            }
+             getAssociatedPortPath(
+                 asyncResp, portId,
+                 std::bind_front(handleFabricSwitchPortPathPortGet, asyncResp,
+diff --git a/redfish-core/src/redfish.cpp b/redfish-core/src/redfish.cpp
+index 6cfeea48..cd0bf82f 100644
+--- a/redfish-core/src/redfish.cpp
++++ b/redfish-core/src/redfish.cpp
+@@ -14,6 +14,7 @@
+ #include "chassis.hpp"
+ #include "environment_metrics.hpp"
+ #include "ethernet.hpp"
++#include "ethernet_switch.hpp"
+ #include "event_service.hpp"
+ #include "eventservice_sse.hpp"
+ #include "fabric.hpp"
+@@ -122,6 +123,7 @@ RedfishService::RedfishService(App& app)
+     requestRoutesCableCollection(app);
+     requestRoutesFabrics(app);
+     requestRoutesFabricSwitchPort(app);
++    requestRoutesEthernetSwitch(app);
+ 
+     requestRoutesSystemsLogServiceCollection(app);
+     requestRoutesManagersLogServiceCollection(app);
+diff --git a/test/meson.build b/test/meson.build
+index 58023d9a..daab1222 100644
+--- a/test/meson.build
++++ b/test/meson.build
+@@ -60,6 +60,7 @@ srcfiles_unittest = files(
+     'redfish-core/lib/account_service_test.cpp',
+     'redfish-core/lib/cable_test.cpp',
+     'redfish-core/lib/chassis_test.cpp',
++    'redfish-core/lib/ethernet_switch_test.cpp',
+     'redfish-core/lib/ethernet_test.cpp',
+     'redfish-core/lib/fabric_test.cpp',
+     'redfish-core/lib/fan_test.cpp',

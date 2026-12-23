@@ -29,7 +29,7 @@ The ASIC keeps forwarding when the BMC restarts.
 | `tools/` | `swcfg.py` (validate, diff), contract, registry, layering and YAML checkers, all run as meson tests | python3 |
 | `ci/`, `.github/` | Pinned OpenBMC dependency build, unit/ASan/D-Bus/netdevsim/lint jobs | — |
 | `meta-switch-authority/` | Yocto layer: recipe (two packages), package group, kernel config fragment | — |
-| `bmcweb-integration/` | Redfish mapping specification (resources, properties, actions, error → HTTP) | — |
+| `bmcweb-integration/` | Redfish handler for bmcweb (`ethernet_switch.hpp`), hook patch against a pinned bmcweb commit, unit tests, `apply.sh` | — |
 | `docs/` | `ARCHITECTURE.md`, `threat-model.md`, `adr/` (10 decisions) | — |
 
 The layering is enforced, not just intended. The core and the backends never
@@ -73,7 +73,7 @@ Toolchain floor: GCC 13 (OpenBMC scarthgap), so no `<print>`.
 | D-Bus YAML | sdbus++ generates every file; `dbus_smoke.py` checks the live daemon's introspection against it (names, signatures, writability, enum values) |
 | JSON Schemas | Agree with the C++ parser in both directions (`swcfg.py check-examples --sim`) |
 | Yocto layer | Written. **Not built with bitbake**; first build in an OpenBMC tree will need small fixes |
-| bmcweb Redfish handlers | **Specification only** (`bmcweb-integration/README.md`); code must be written inside a real bmcweb build |
+| bmcweb Redfish handler | Built inside bmcweb at a pinned commit. 34 unit tests in bmcweb's harness; upstream `fabric_test` still passes. `test/integration/redfish_smoke.py` passes 39 checks against real bmcweb + ObjectMapper + phosphor-switchd over HTTP. **Not run:** Redfish Service Validator (no CSDL yet), clang-tidy, a real BMC image |
 
 Start with [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), then the
 [ADRs](docs/adr/README.md). [`CONTRIBUTING.md`](CONTRIBUTING.md) has the 7-layer
