@@ -71,6 +71,19 @@ class SwitchError final : public sdbusplus::exception::generated_exception
     throw SwitchError(messageId, message);
 }
 
+/// A failed commit carries the validator's diagnostics; report the first
+/// one's specific id (VLANNotDefined, ProtectedObjectChange, ...) rather
+/// than the generic ValidationFailed, so clients can map it to a status.
+[[noreturn]] void throwCommitFailure(const switchcore::Error& e)
+{
+    if (!e.diagnostics.empty())
+    {
+        throwDbus(e.diagnostics.front().messageId,
+                  e.diagnostics.front().message);
+    }
+    throwDbus(e.messageId, e.message);
+}
+
 template <typename E>
 E fromPdi(std::string_view value)
 {
@@ -192,10 +205,7 @@ void DbusService::commitChange(const std::function<void(SwitchConfig&)>& mutate)
     }
     if (!r)
     {
-        throwDbus(r.error().diagnostics.empty()
-                      ? r.error().messageId
-                      : r.error().diagnostics.front().messageId,
-                  r.error().message);
+        throwCommitFailure(r.error());
     }
     boost::asio::post(conn->get_io_context(), [this] { refresh(); });
 }
@@ -238,7 +248,7 @@ void DbusService::addSwitchObject()
             auto r = engine.commit(std::move(*cand), req);
             if (!r)
             {
-                throwDbus(r.error().messageId, r.error().message);
+                throwCommitFailure(r.error());
             }
             boost::asio::post(conn->get_io_context(), [this] { refresh(); });
             return std::make_tuple(r->generation, r->pendingConfirm);
@@ -262,7 +272,7 @@ void DbusService::addSwitchObject()
                 engine.rollbackTo(generation, {.user = user, .source = source});
             if (!r)
             {
-                throwDbus(r.error().messageId, r.error().message);
+                throwCommitFailure(r.error());
             }
             boost::asio::post(conn->get_io_context(), [this] { refresh(); });
             return r->generation;

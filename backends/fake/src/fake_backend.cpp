@@ -179,11 +179,13 @@ Result<CounterSnapshot> FakeBackend::counters(const std::string& key)
     CounterSnapshot s;
     s.collectedAtUs = base * 1000;
     s.values = {{"InOctets", base * 1500},
-                {"InUcastPkts", base},
+                {"InPkts", base},
                 {"InErrors", 0},
                 {"InDiscards", 0},
                 {"OutOctets", base * 1500},
-                {"OutUcastPkts", base},
+                {"OutPkts", base},
+                {"OutErrors", 0},
+                {"OutDiscards", 0},
                 {"FCSErrors", 0}};
     return s;
 }

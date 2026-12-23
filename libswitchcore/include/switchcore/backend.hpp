@@ -16,11 +16,13 @@
 #include "switchcore/platform.hpp"
 #include "switchcore/types.hpp"
 
+#include <array>
 #include <cstdint>
 #include <functional>
 #include <map>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace switchcore
@@ -38,7 +40,15 @@ struct PortState
     bool moduleAbsent = false;
 };
 
-/// Counter names follow RFC 2863 / RFC 3635 (InOctets, InErrors, ...).
+/// Counter names a backend may report, after RFC 2863 / RFC 3635. This is
+/// the D-Bus contract of Port.Counters.Get (bmcweb maps these to
+/// PortMetrics), and the conformance suite rejects any other name.
+/// InPkts/OutPkts count all frames, not only unicast.
+inline constexpr std::array<std::string_view, 11> counterNames = {
+    "InOctets",  "OutOctets",    "InPkts",          "OutPkts",
+    "InErrors",  "OutErrors",    "InDiscards",      "OutDiscards",
+    "FCSErrors", "FECCorrected", "FECUncorrectable"};
+
 struct CounterSnapshot
 {
     std::map<std::string, uint64_t> values;

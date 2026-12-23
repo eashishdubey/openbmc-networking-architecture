@@ -21,6 +21,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cstdlib>
 #include <functional>
 #include <memory>
@@ -98,6 +99,21 @@ TEST_P(Conformance, ReportsNameAndCapabilities)
     const auto caps = be->capabilities();
     EXPECT_LE(caps.minMtu, caps.maxMtu);
     EXPECT_GT(caps.vlanCapacity, 0u);
+}
+
+TEST_P(Conformance, CounterNamesAreTheContract)
+{
+    auto snap = be->counters("cage1/1");
+    if (!snap)
+    {
+        EXPECT_EQ(snap.error().messageId, msg::NotSupported);
+        return;
+    }
+    for (const auto& [name, value] : snap->values)
+    {
+        EXPECT_TRUE(std::ranges::find(counterNames, name) != counterNames.end())
+            << name << " is not in switchcore::counterNames";
+    }
 }
 
 TEST_P(Conformance, VlanLifecycle)

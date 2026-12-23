@@ -5,7 +5,9 @@ methods:
   returns:
   - name: Counters
     type: dict[string,uint64]
-    description: Free-running counters, e.g. InOctets, OutOctets, InErrors, FECCorrected,
-      FECUncorrectable.
+    description: Free-running counters. Keys are a subset of InOctets, OutOctets,
+      InPkts, OutPkts, InErrors, OutErrors, InDiscards, OutDiscards, FCSErrors,
+      FECCorrected and FECUncorrectable (switchcore::counterNames; the backend
+      conformance suite enforces it). InPkts and OutPkts count all frames.
   errors:
   - xyz.openbmc_project.Network.Switch.Error.NotSupported
